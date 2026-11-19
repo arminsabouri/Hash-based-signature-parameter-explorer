@@ -50,9 +50,8 @@ function stateful(state) {
   const { n, depth, shape } = state;
   const b = state.sfB;
   const ots = wotsC.model({ n, b, z: SF_Z, S: wotsC.centerSum({ n, b, z: SF_Z }), r: SF_R, compressed: true });
-  const tree = shape === 'UXMSS'
-    ? merkleTree.unbalancedModel({ depth, n }, ots)
-    : merkleTree.model({ h: depth, n }, ots);
+  const tree =
+    shape === 'UXMSS' ? merkleTree.unbalancedModel({ depth, n }, ots) : merkleTree.model({ h: depth, n }, ots);
   const msgVerify = statefulDigest(n / 8);
   const msgSign = msgVerify + statefulPrfMsg(n / 8);
 
@@ -66,7 +65,9 @@ function stateful(state) {
   sizes.sig = INDICATOR + sizes.R + sizes.index + sizes.counter + sizes.chains + sizes.authPath;
 
   const signCached = {
-    prf: ots.sign.prf, th: ots.sign.th, compressions: msgSign + ots.sign.compressions,
+    prf: ots.sign.prf,
+    th: ots.sign.th,
+    compressions: msgSign + ots.sign.compressions,
   };
   const ops = {
     keygen: tree.keygen,
@@ -103,14 +104,12 @@ function stateless(state) {
     sign: {
       prf: f.sign.prf + d * (tree.keygen.prf + ots.sign.prf),
       th: f.sign.th + d * (tree.keygen.th + ots.sign.th),
-      compressions: msgSign + f.sign.compressions
-        + d * (tree.keygen.compressions + ots.sign.compressions),
+      compressions: msgSign + f.sign.compressions + d * (tree.keygen.compressions + ots.sign.compressions),
     },
     verify: {
       prf: 0,
       th: f.verify.th + d * (ots.verify.th + tree.verify.th),
-      compressions: msgVerify + f.verify.compressions
-        + d * (ots.verify.compressions + tree.verify.compressions),
+      compressions: msgVerify + f.verify.compressions + d * (ots.verify.compressions + tree.verify.compressions),
     },
   };
   return { leaves: 2 ** (d * hp), h: d * hp, t: f.t, k: state.k, sizes, ...ops };
@@ -138,10 +137,7 @@ const path = (name, color, of) => ({
   },
 });
 
-const SERIES = [
-  path(SF, 'var(--c-0a9396)', (d) => d.sf),
-  path(SL, 'var(--c-ca6702)', (d) => d.sl),
-];
+const SERIES = [path(SF, 'var(--c-0a9396)', (d) => d.sf), path(SL, 'var(--c-ca6702)', (d) => d.sl)];
 
 // The WOTS+C counter search has no knobs here, so none is held when the
 // endpoints are worked out.
@@ -166,27 +162,52 @@ const scheme = {
   parameters: [
     { ...pick(wotsCParams, ['n'])[0], group: undefined },
     {
-      key: 'shape', type: 'select', options: ['UXMSS', 'BXMSS'], default: 'UXMSS', group: SF,
+      key: 'shape',
+      type: 'select',
+      options: ['UXMSS', 'BXMSS'],
+      default: 'UXMSS',
+      group: SF,
       label: 'Shape',
-      tooltip: 'UXMSS places one leaf at each depth from 1 to \\(\\mathrm{depth}\\), plus a second leaf at the deepest level, so signatures grow by one node each. BXMSS places all \\(2^{\\mathrm{depth}}\\) leaves at the same depth, so every signature has the same size.',
+      tooltip:
+        'UXMSS places one leaf at each depth from 1 to \\(\\mathrm{depth}\\), plus a second leaf at the deepest level, so signatures grow by one node each. BXMSS places all \\(2^{\\mathrm{depth}}\\) leaves at the same depth, so every signature has the same size.',
     },
     {
-      key: 'depth', type: 'range', min: 1, max: (s) => MAX_DEPTH[s.shape], step: 1, group: SF,
-      default: (s) => (s.shape === 'UXMSS' ? 255 : 8), resetOn: ['shape'],
+      key: 'depth',
+      type: 'range',
+      min: 1,
+      max: (s) => MAX_DEPTH[s.shape],
+      step: 1,
+      group: SF,
+      default: (s) => (s.shape === 'UXMSS' ? 255 : 8),
+      resetOn: ['shape'],
       label: 'Depth',
-      tooltip: 'Distance from the root to the deepest leaf. SHRINCS sets the maximum depth of a WOTS+C leaf to 255 and encodes the shape and depth in the secret key.',
+      tooltip:
+        'Distance from the root to the deepest leaf. SHRINCS sets the maximum depth of a WOTS+C leaf to 255 and encodes the shape and depth in the secret key.',
     },
     { ...pick(wotsCParams, ['b'])[0], key: 'sfB' },
     { ...pick(wotsCParams, ['b'])[0], key: 'slB', group: SL },
     {
-      key: 'd', type: 'range', min: 1, max: 32, step: 1, default: 5, group: SL,
+      key: 'd',
+      type: 'range',
+      min: 1,
+      max: 32,
+      step: 1,
+      default: 5,
+      group: SL,
       label: '\\(d\\) (number of layers)',
-      tooltip: 'The hypertree has total height \\(h = d \\cdot h\'\\). Each layer adds one WOTS signature and one authentication path to the stateless signature.',
+      tooltip:
+        "The hypertree has total height \\(h = d \\cdot h'\\). Each layer adds one WOTS signature and one authentication path to the stateless signature.",
     },
     {
-      key: 'hp', type: 'range', min: 1, max: 20, step: 1, default: 9, group: SL,
-      label: '\\(h\'\\) (height of each XMSS tree)',
-      tooltip: 'Each tree of the hypertree has \\(2^{h\'}\\) WOTS leaves. Key generation builds the top-layer tree.',
+      key: 'hp',
+      type: 'range',
+      min: 1,
+      max: 20,
+      step: 1,
+      default: 9,
+      group: SL,
+      label: "\\(h'\\) (height of each XMSS tree)",
+      tooltip: "Each tree of the hypertree has \\(2^{h'}\\) WOTS leaves. Key generation builds the top-layer tree.",
     },
     { ...pick(forsParams, ['a'])[0], default: 13 },
     { ...pick(forsParams, ['k'])[0], default: 10 },
@@ -202,7 +223,9 @@ const scheme = {
       compressions: sf.keygen.compressions + sl.keygen.compressions,
     };
     return {
-      sf, sl, keygen,
+      sf,
+      sl,
+      keygen,
       // sk_seed, sk_prf, pk_seed, sl_root, the 2-byte tree structure, sf_root.
       sizes: { sk: 5 * state.n + 16, pk: 3 * state.n },
       ...withMidstate({ keygen, sign: sf.sign, verify: sf.verify }),
@@ -216,19 +239,22 @@ const scheme = {
       rows: [
         {
           label: 'Secret key',
-          tooltip: '\\(\\mathrm{sk\\_seed} \\,\\|\\, \\mathrm{sk\\_prf} \\,\\|\\, \\mathrm{pk\\_seed} \\,\\|\\, \\mathrm{stateless\\_root} \\,\\|\\, \\mathrm{stateful\\_structure} \\,\\|\\, \\mathrm{stateful\\_root}\\), where \\(\\mathrm{stateful\\_structure}\\) is the shape byte and the depth byte. It is generated from a 48-byte seed.',
+          tooltip:
+            '\\(\\mathrm{sk\\_seed} \\,\\|\\, \\mathrm{sk\\_prf} \\,\\|\\, \\mathrm{pk\\_seed} \\,\\|\\, \\mathrm{stateless\\_root} \\,\\|\\, \\mathrm{stateful\\_structure} \\,\\|\\, \\mathrm{stateful\\_root}\\), where \\(\\mathrm{stateful\\_structure}\\) is the shape byte and the depth byte. It is generated from a 48-byte seed.',
           value: (d) => bytes(d.sizes.sk),
         },
         {
           label: 'Public key',
-          tooltip: '\\(\\mathrm{pk\\_seed} \\,\\|\\, \\mathrm{stateless\\_root} \\,\\|\\, \\mathrm{stateful\\_root}\\). A stateful signature is checked against \\(\\mathrm{stateful\\_root}\\), a stateless one against \\(\\mathrm{stateless\\_root}\\).',
+          tooltip:
+            '\\(\\mathrm{pk\\_seed} \\,\\|\\, \\mathrm{stateless\\_root} \\,\\|\\, \\mathrm{stateful\\_root}\\). A stateful signature is checked against \\(\\mathrm{stateful\\_root}\\), a stateless one against \\(\\mathrm{stateless\\_root}\\).',
           value: (d) => bytes(d.sizes.pk),
         },
       ],
     },
     {
       heading: 'Signature',
-      tooltip: 'Both signatures start with the indicator byte, which tells the verifier which component signed. The stateful figures are for a leaf at the full depth, which has the longest authentication path.',
+      tooltip:
+        'Both signatures start with the indicator byte, which tells the verifier which component signed. The stateful figures are for a leaf at the full depth, which has the longest authentication path.',
       rows: [
         { label: 'Indicator byte', values: [(d) => bytes(INDICATOR), (d) => bytes(INDICATOR)] },
         { label: 'Randomness \\(R\\)', values: [(d) => bytes(d.sf.sizes.R), (d) => bytes(d.sl.sizes.R)] },
@@ -263,12 +289,14 @@ const scheme = {
       rows: [
         {
           label: 'Signatures per key pair',
-          tooltip: 'One per FXMSS leaf: \\(\\mathrm{depth} + 1\\) for UXMSS and \\(2^{\\mathrm{depth}}\\) for BXMSS. The stateless component keeps no state, so the digest selects its leaf.',
+          tooltip:
+            'One per FXMSS leaf: \\(\\mathrm{depth} + 1\\) for UXMSS and \\(2^{\\mathrm{depth}}\\) for BXMSS. The stateless component keeps no state, so the digest selects its leaf.',
           values: [(d) => approx(d.sf.leaves), dash],
         },
         {
           label: 'State counter',
-          tooltip: 'The signer stores the number of stateful signatures issued and increments it before releasing each one. SHRINCS requires that it never decrements and is never restored from a backup.',
+          tooltip:
+            'The signer stores the number of stateful signatures issued and increments it before releasing each one. SHRINCS requires that it never decrements and is never restored from a backup.',
           values: [(d) => `${num(Math.ceil(Math.log2(d.sf.leaves)) || 1)} bits`, dash],
         },
         {
@@ -323,17 +351,32 @@ function shrincsSvg(state) {
   // Stateless component.
   const slTop = sfBottom + 54;
   const leaf = drawHypertree(g, {
-    hp, d, left: 120, right: W - 160, bx: W - 142, top: slTop, otsLabel: 'WOTS', rootLabel: 'stateless_root',
+    hp,
+    d,
+    left: 120,
+    right: W - 160,
+    bx: W - 142,
+    top: slTop,
+    otsLabel: 'WOTS',
+    rootLabel: 'stateless_root',
   });
   const forestTop = leaf.y + 96;
-  const left = 70, right = W - 150;
+  const left = 70,
+    right = W - 150;
   const pkX = (left + right) / 2;
   g.line(leaf.x, leaf.y + 7, leaf.x, leaf.y + 56, 'ots-edge');
   g.line(leaf.x, leaf.y + 56, pkX, leaf.y + 56, 'ots-edge');
   g.line(pkX, leaf.y + 56, pkX, forestTop - 7, 'ots-edge');
   g.text(leaf.x + 10, leaf.y + 30, 'WOTS key signs the FORS public key', 'start', 'label ots-label');
   const forest = drawForest(g, {
-    k, a, plusC: false, left, right, top: forestTop, bx: W - 130, pkLabel: '',
+    k,
+    a,
+    plusC: false,
+    left,
+    right,
+    top: forestTop,
+    bx: W - 130,
+    pkLabel: '',
   });
   g.text(pkX + 16, forestTop + 4, 'FORS public key', 'start');
 
@@ -344,13 +387,17 @@ function shrincsSvg(state) {
 // The left spine of a UXMSS tree, with a leaf to the right at each depth.
 // Leaves between the fifth and the deepest are elided.
 function drawSpine(g, depth, top) {
-  const dx = 26, dy = 30, rootX = 300, size = 12;
+  const dx = 26,
+    dy = 30,
+    rootX = 300,
+    size = 12;
   const rows = depth > 6 ? [0, 1, 2, 3, null, depth - 1] : [...Array(depth).keys()];
   const X = (r) => rootX - r * dx;
   const Y = (r) => top + r * dy;
 
   rows.forEach((kRow, r) => {
-    const x = X(r), y = Y(r);
+    const x = X(r),
+      y = Y(r);
     if (kRow === null) {
       g.text(x, y + 4, '⋮', 'middle');
       return;

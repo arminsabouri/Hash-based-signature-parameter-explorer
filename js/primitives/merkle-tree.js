@@ -6,10 +6,17 @@ import { tweakedCompressions } from '../sha256.js';
 export function parameters(group) {
   return [
     {
-      key: 'h', type: 'range', min: 1, max: 30, step: 1, default: 10, group,
+      key: 'h',
+      type: 'range',
+      min: 1,
+      max: 30,
+      step: 1,
+      default: 10,
+      group,
       ticks: [8, 16, 20],
       label: '\\(h\\) (tree height)',
-      tooltip: 'The tree has \\(2^h\\) leaves, one per signature. Each extra level doubles the signature budget and the key generation work, and adds one \\(n\\)-bit node to the authentication path.',
+      tooltip:
+        'The tree has \\(2^h\\) leaves, one per signature. Each extra level doubles the signature budget and the key generation work, and adds one \\(n\\)-bit node to the authentication path.',
     },
   ];
 }

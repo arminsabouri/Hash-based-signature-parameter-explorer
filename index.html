@@ -1,40 +1,49 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hash Based Digital Signature Parameter Explorer</title>
-  <script>
-    // ?presentation swaps the title and the intro. Set here rather than in the
-    // Alpine component because that script is deferred, which would show the
-    // default copy for a frame first.
-    if (new URLSearchParams(location.search).has('presentation')) {
-      document.documentElement.dataset.variant = 'presentation';
-      document.title = 'Bitcoin Has a Post-Quantum Problem';
-    }
-  </script>
-  <link rel="stylesheet" href="css/style.css">
-  <script type="module" src="js/main.js"></script>
-  <link rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.css"
-    integrity="sha384-JctiRyLzXCrSoOOzFlSoWLdyzQl7OrrRnhyeBmzB6ZWtcjccUyc8lCQJqIbs3uQX"
-    crossorigin="anonymous">
-  <script defer
-    src="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.js"
-    integrity="sha384-+7Keh381hSkXmXqnjC0JBM/kzsN6TFj+wMKychSLjTvJ8/0ElMde2uKl8i6p6Buj"
-    crossorigin="anonymous"></script>
-  <script defer
-    src="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/contrib/auto-render.min.js"
-    integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz"
-    crossorigin="anonymous"
-    onload="renderMathInElement(document.body)"></script>
-  <script defer
-    src="https://cdn.jsdelivr.net/npm/alpinejs@3.17.4/dist/cdn.min.js"
-    integrity="sha384-5/joNqFnRyVWzXp99bHot6RHG+EksGp+USSgZwPar7T9SD9PKKER37n/8bXBAZGd"
-    crossorigin="anonymous"></script>
-</head>
-<body>
-  <main x-data="{
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hash Based Digital Signature Parameter Explorer</title>
+    <script>
+      // ?presentation swaps the title and the intro. Set here rather than in the
+      // Alpine component because that script is deferred, which would show the
+      // default copy for a frame first.
+      if (new URLSearchParams(location.search).has('presentation')) {
+        document.documentElement.dataset.variant = 'presentation';
+        document.title = 'Bitcoin Has a Post-Quantum Problem';
+      }
+    </script>
+    <link rel="stylesheet" href="css/style.css" />
+    <script type="module" src="js/main.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.css"
+      integrity="sha384-JctiRyLzXCrSoOOzFlSoWLdyzQl7OrrRnhyeBmzB6ZWtcjccUyc8lCQJqIbs3uQX"
+      crossorigin="anonymous"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.js"
+      integrity="sha384-+7Keh381hSkXmXqnjC0JBM/kzsN6TFj+wMKychSLjTvJ8/0ElMde2uKl8i6p6Buj"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/contrib/auto-render.min.js"
+      integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz"
+      crossorigin="anonymous"
+      onload="renderMathInElement(document.body)"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/alpinejs@3.17.4/dist/cdn.min.js"
+      integrity="sha384-5/joNqFnRyVWzXp99bHot6RHG+EksGp+USSgZwPar7T9SD9PKKER37n/8bXBAZGd"
+      crossorigin="anonymous"
+    ></script>
+  </head>
+  <body>
+    <main
+      x-data="{
     blocks: ['lamport', 'wots', 'xmss', 'xmss-mt', 'fxmss', 'fors', 'pors-fp', 'hg-wots', 'haggrid', 'hgt'],
     selected: 'sphincs',
     lastBlock: 'lamport',
@@ -58,818 +67,972 @@
       if (this.blocks.includes(id)) this.lastBlock = id;
       history.replaceState(null, '', location.search + '#' + id);
     },
-  }" @keydown.window="typeKey($event)">
-    <header>
-      <h1 class="default-only">Hash Based Digital Signature Parameter Explorer</h1>
-      <h1 class="presentation-only">Bitcoin Has a Post-Quantum Problem</h1>
-    </header>
+  }"
+      @keydown.window="typeKey($event)"
+    >
+      <header>
+        <h1 class="default-only">Hash Based Digital Signature Parameter Explorer</h1>
+        <h1 class="presentation-only">Bitcoin Has a Post-Quantum Problem</h1>
+      </header>
 
-    <section class="context">
-      <p class="section-label">// context</p>
-      <p class="presentation-only">
-        Bitcoin authorizes spending with ECDSA and Schnorr signatures, whose security rests on the
-        <strong>discrete logarithm problem</strong>. A <strong>cryptanalytically relevant quantum
-        computer</strong> would solve that problem and could <strong>forge those signatures</strong>,
-        spending coins it does not own. <strong>Hash-based signatures</strong> are one replacement, relying only on the
-        kind of hashing Bitcoin already uses, and the choices they involve are what this site lays out.
-      </p>
-      <p class="presentation-only">
-        This site is built to navigate that <strong>decision space</strong>. Every scheme
-        and parameter choice trades <strong>signature size</strong>, <strong>signing and verification cost</strong>,
-        <strong>statefulness</strong> and <strong>signature budget</strong> against one another, and the site
-        presents those tradeoffs side by side.
-      </p>
-      <p class="default-only">
-        Bitcoin authorizes spending with elliptic curve cryptography. Shor's algorithm would enable a
-        cryptographically relevant quantum computer to solve the elliptic curve discrete logarithm problem and
-        forge these signatures. Hash-based signature schemes rely only on properties of hash functions, which
-        Bitcoin already depends on.
-        <a href="https://eprint.iacr.org/2025/2203" target="_blank" rel="noopener">Hash-based Signature Schemes for Bitcoin</a>
-        by Kudinov and Nick surveys these schemes and their parameter selection for Bitcoin, and
-        <a href="https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md" target="_blank" rel="noopener">SHRINCS</a>
-        specifies a scheme that combines a stateful component with a stateless
-        <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf" target="_blank" rel="noopener">SLH-DSA (FIPS 205)</a>
-        component.
-      </p>
-      <p class="default-only">
-        These constructions are built using a handful of primitives: one-time signatures (e.g., WOTS), few-time
-        signatures (e.g., FORS), and Merkle trees that aggregate many such key pairs under a single public key.
-        This tool explores the parameter space of these constructions and the tradeoffs. Users can adjust the
-        parameters and observe the effect on signature size, public key size, signing and verification cost,
-        state management requirements, and the maximum number of signatures per key. It also shows what these
-        changes mean for block space consumption and transaction throughput.
-        Figures can be cross-checked against the
-        <a href="https://github.com/BlockstreamResearch/SPHINCS-Parameters" target="_blank" rel="noopener">SPHINCS-Parameters</a>
-        scripts.
-      </p>
-    </section>
+      <section class="context">
+        <p class="section-label">// context</p>
+        <p class="presentation-only">
+          Bitcoin authorizes spending with ECDSA and Schnorr signatures, whose security rests on the
+          <strong>discrete logarithm problem</strong>. A
+          <strong>cryptanalytically relevant quantum computer</strong> would solve that problem and could
+          <strong>forge those signatures</strong>, spending coins it does not own.
+          <strong>Hash-based signatures</strong> are one replacement, relying only on the kind of hashing Bitcoin
+          already uses, and the choices they involve are what this site lays out.
+        </p>
+        <p class="presentation-only">
+          This site is built to navigate that <strong>decision space</strong>. Every scheme and parameter choice trades
+          <strong>signature size</strong>, <strong>signing and verification cost</strong>,
+          <strong>statefulness</strong> and <strong>signature budget</strong> against one another, and the site presents
+          those tradeoffs side by side.
+        </p>
+        <p class="default-only">
+          Bitcoin authorizes spending with elliptic curve cryptography. Shor's algorithm would enable a
+          cryptographically relevant quantum computer to solve the elliptic curve discrete logarithm problem and forge
+          these signatures. Hash-based signature schemes rely only on properties of hash functions, which Bitcoin
+          already depends on.
+          <a href="https://eprint.iacr.org/2025/2203" target="_blank" rel="noopener"
+            >Hash-based Signature Schemes for Bitcoin</a
+          >
+          by Kudinov and Nick surveys these schemes and their parameter selection for Bitcoin, and
+          <a href="https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md" target="_blank" rel="noopener"
+            >SHRINCS</a
+          >
+          specifies a scheme that combines a stateful component with a stateless
+          <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf" target="_blank" rel="noopener"
+            >SLH-DSA (FIPS 205)</a
+          >
+          component.
+        </p>
+        <p class="default-only">
+          These constructions are built using a handful of primitives: one-time signatures (e.g., WOTS), few-time
+          signatures (e.g., FORS), and Merkle trees that aggregate many such key pairs under a single public key. This
+          tool explores the parameter space of these constructions and the tradeoffs. Users can adjust the parameters
+          and observe the effect on signature size, public key size, signing and verification cost, state management
+          requirements, and the maximum number of signatures per key. It also shows what these changes mean for block
+          space consumption and transaction throughput. Figures can be cross-checked against the
+          <a href="https://github.com/BlockstreamResearch/SPHINCS-Parameters" target="_blank" rel="noopener"
+            >SPHINCS-Parameters</a
+          >
+          scripts.
+        </p>
+      </section>
 
-    <nav class="scheme-tabs" role="tablist" aria-label="Scheme">
-      <button type="button" role="tab" :aria-selected="selected === 'sphincs'"
-              @click="show('sphincs')">SPHINCS+</button>
-      <button type="button" role="tab" :aria-selected="selected === 'shrincs'"
-              @click="show('shrincs')">SHRINCS</button>
-      <!-- SHRIMPS is disabled for now. Restore this tab and its id in init to show it. -->
-      <button type="button" role="tab" :aria-selected="blocks.includes(selected)"
-              @click="show(lastBlock)">Building Blocks</button>
-    </nav>
+      <nav class="scheme-tabs" role="tablist" aria-label="Scheme">
+        <button type="button" role="tab" :aria-selected="selected === 'sphincs'" @click="show('sphincs')">
+          SPHINCS+
+        </button>
+        <button type="button" role="tab" :aria-selected="selected === 'shrincs'" @click="show('shrincs')">
+          SHRINCS
+        </button>
+        <!-- SHRIMPS is disabled for now. Restore this tab and its id in init to show it. -->
+        <button type="button" role="tab" :aria-selected="blocks.includes(selected)" @click="show(lastBlock)">
+          Building Blocks
+        </button>
+      </nav>
 
-    <nav class="scheme-tabs sub-tabs" role="tablist" aria-label="Building block" x-show="blocks.includes(selected)">
-      <button type="button" role="tab" :aria-selected="selected === 'lamport'"
-              @click="show('lamport')">Lamport OTS</button>
-      <button type="button" role="tab" :aria-selected="selected === 'wots'"
-              @click="show('wots')">WOTS / WOTS+C</button>
-      <button type="button" role="tab" :aria-selected="selected === 'xmss'"
-              @click="show('xmss')">XMSS + WOTS+C</button>
-      <button type="button" role="tab" :aria-selected="selected === 'xmss-mt'"
-              @click="show('xmss-mt')">XMSS<sup>MT</sup> + WOTS+C</button>
-      <button type="button" role="tab" :aria-selected="selected === 'fxmss'"
-              @click="show('fxmss')">FXMSS + WOTS+C</button>
-      <button type="button" role="tab" :aria-selected="selected === 'fors'"
-              @click="show('fors')">FORS</button>
-      <button type="button" role="tab" :aria-selected="selected === 'pors-fp'"
-              @click="show('pors-fp')">PORS+FP</button>
-      <button type="button" role="tab" class="hg" :aria-selected="selected === 'hg-wots'" x-show="showHgt"
-              @click="show('hg-wots')">HG-WOTS</button>
-      <button type="button" role="tab" class="hg" :aria-selected="selected === 'haggrid'" x-show="showHgt"
-              @click="show('haggrid')">HagGrid</button>
-      <button type="button" role="tab" class="hg" :aria-selected="selected === 'hgt'" x-show="showHgt"
-              @click="show('hgt')">HGT</button>
-    </nav>
+      <nav class="scheme-tabs sub-tabs" role="tablist" aria-label="Building block" x-show="blocks.includes(selected)">
+        <button type="button" role="tab" :aria-selected="selected === 'lamport'" @click="show('lamport')">
+          Lamport OTS
+        </button>
+        <button type="button" role="tab" :aria-selected="selected === 'wots'" @click="show('wots')">
+          WOTS / WOTS+C
+        </button>
+        <button type="button" role="tab" :aria-selected="selected === 'xmss'" @click="show('xmss')">
+          XMSS + WOTS+C
+        </button>
+        <button type="button" role="tab" :aria-selected="selected === 'xmss-mt'" @click="show('xmss-mt')">
+          XMSS<sup>MT</sup> + WOTS+C
+        </button>
+        <button type="button" role="tab" :aria-selected="selected === 'fxmss'" @click="show('fxmss')">
+          FXMSS + WOTS+C
+        </button>
+        <button type="button" role="tab" :aria-selected="selected === 'fors'" @click="show('fors')">FORS</button>
+        <button type="button" role="tab" :aria-selected="selected === 'pors-fp'" @click="show('pors-fp')">
+          PORS+FP
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="hg"
+          :aria-selected="selected === 'hg-wots'"
+          x-show="showHgt"
+          @click="show('hg-wots')"
+        >
+          HG-WOTS
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="hg"
+          :aria-selected="selected === 'haggrid'"
+          x-show="showHgt"
+          @click="show('haggrid')"
+        >
+          HagGrid
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="hg"
+          :aria-selected="selected === 'hgt'"
+          x-show="showHgt"
+          @click="show('hgt')"
+        >
+          HGT
+        </button>
+      </nav>
 
-    <section class="scheme" x-data="scheme('lamport')" x-show="selected === 'lamport'">
-      <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
-      <p class="scheme-intro">
-        For each of the \(n\) message bits the signer holds two secret values, \(sk_{i,0}\) and \(sk_{i,1}\),
-        and publishes their hashes as the public key. Signing reveals, for each bit \(m_i\), the secret
-        value <strong>\(\boldsymbol{sk_{i,m_i}}\)</strong>. The verifier hashes each revealed value and compares it with
-        <strong>\(\boldsymbol{pk_{i,m_i}}\)</strong>.
-      </p>
+      <section class="scheme" x-data="scheme('lamport')" x-show="selected === 'lamport'">
+        <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
+        <p class="scheme-intro">
+          For each of the \(n\) message bits the signer holds two secret values, \(sk_{i,0}\) and \(sk_{i,1}\), and
+          publishes their hashes as the public key. Signing reveals, for each bit \(m_i\), the secret value
+          <strong>\(\boldsymbol{sk_{i,m_i}}\)</strong>. The verifier hashes each revealed value and compares it with
+          <strong>\(\boldsymbol{pk_{i,m_i}}\)</strong>.
+        </p>
 
-      <div class="explorer">
-        <aside class="parameters" data-template="parameters-panel"></aside>
+        <div class="explorer">
+          <aside class="parameters" data-template="parameters-panel"></aside>
 
-        <div class="visualization" x-data="lamportGrid">
-          <h3>Visualization</h3>
+          <div class="visualization" x-data="lamportGrid">
+            <h3>Visualization</h3>
 
-          <div class="lamport-grid">
-            <div class="key-brackets">
-              <div class="spacer"></div>
-              <div class="key-bracket">Secret<br>key</div>
-              <div class="spacer arrow"></div>
-              <div class="key-bracket">Public<br>key</div>
-            </div>
-            <div class="lamport-col lamport-legend">
-              <div class="cell label">\(m_i\)</div>
-              <div class="cell label">\(sk_{i,0}\)</div>
-              <div class="cell label">\(sk_{i,1}\)</div>
-              <div class="cell label arrow">Hash call</div>
-              <div class="cell label">\(pk_{i,0}\)</div>
-              <div class="cell label">\(pk_{i,1}\)</div>
-            </div>
-
-            <template x-for="(i, k) in columns" :key="k">
-              <div class="lamport-col" :class="i === null && 'ellipsis'">
-                <template x-if="i === null">
-                  <div class="cell ellipsis-cell">&hellip;</div>
-                </template>
-                <template x-if="i !== null">
-                  <div class="lamport-col-inner">
-                    <button type="button" class="cell bit" @click="flip(i)" x-text="message[i]"
-                            :title="'Flip bit ' + (i + 1)"></button>
-                    <div class="cell sk" :class="message[i] === 0 && 'revealed'"></div>
-                    <div class="cell sk" :class="message[i] === 1 && 'revealed'"></div>
-                    <div class="cell arrow">&darr;</div>
-                    <div class="cell pk" :class="message[i] === 0 && 'checked'"></div>
-                    <div class="cell pk" :class="message[i] === 1 && 'checked'"></div>
-                    <div class="col-index" x-html="katex.renderToString('i=' + (i + 1))"></div>
-                  </div>
-                </template>
+            <div class="lamport-grid">
+              <div class="key-brackets">
+                <div class="spacer"></div>
+                <div class="key-bracket">Secret<br />key</div>
+                <div class="spacer arrow"></div>
+                <div class="key-bracket">Public<br />key</div>
               </div>
-            </template>
-          </div>
-
-          <p class="hint">Click a message bit to flip it. Filled \(sk\) values are revealed in the signature; outlined \(pk\) values are the ones the verifier checks.</p>
-        </div>
-
-        <aside class="results" data-template="results-panel"></aside>
-      </div>
-    </section>
-
-    <section class="scheme" x-data="scheme('wots')" x-show="selected === 'wots'">
-      <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
-      <p class="scheme-intro" x-show="!state.plusC">
-        WOTS signs an \(n\)-bit message with hash chains. The message is written as \(\mathrm{len}_1\)
-        base-\(w\) digits \(b_i\), followed by the \(\mathrm{len}_2\) base-\(w\) digits of the checksum
-        <strong>\(\boldsymbol{C = \sum_i (w - 1 - b_i)}\)</strong>. Chain \(i\) starts at a secret value \(sk_i\) and takes
-        \(w - 1\) hash calls to reach \(pk_i\). The signature reveals the value at position <strong>\(\boldsymbol{b_i}\)</strong> of each chain, and
-        the verifier completes the remaining <strong>\(\boldsymbol{w - 1 - b_i}\)</strong> steps. Raising a message digit lowers the
-        checksum, so a forger would have to run a checksum chain backward.
-      </p>
-
-      <p class="scheme-intro" x-show="state.plusC">
-        WOTS+C replaces the checksum chains of WOTS with a search. The signer hashes \(m \,\|\, \mathbf{count}\)
-        into a digest <strong>\(\boldsymbol{d}\)</strong> of \(\mathrm{len}_1\) base-\(w\) digits \(a_i\), and increments
-        the counter until the first <strong>\(\boldsymbol{l = \mathbf{len}_1 - z}\)</strong> digits sum to
-        <strong>\(\boldsymbol{S_{w,n}}\)</strong> and the last \(z\) are zero. The verifier checks both conditions, so the
-        signature carries \(l\) chain values and the counter. With the sum fixed, raising one digit lowers another,
-        which needs an earlier chain value.
-      </p>
-
-      <div class="explorer">
-        <aside class="parameters" data-template="parameters-panel"></aside>
-
-        <div class="visualization" x-data="wotsChains" x-show="!state.plusC">
-          <h3>Visualization</h3>
-
-          <div class="wots-chains">
-            <div class="wots-row wots-header">
-              <div class="wots-index"></div>
-              <div class="wots-digit"></div>
-              <div class="wots-track">
-                <span>\(sk_i\)</span><span>\(pk_i\)</span>
+              <div class="lamport-col lamport-legend">
+                <div class="cell label">\(m_i\)</div>
+                <div class="cell label">\(sk_{i,0}\)</div>
+                <div class="cell label">\(sk_{i,1}\)</div>
+                <div class="cell label arrow">Hash call</div>
+                <div class="cell label">\(pk_{i,0}\)</div>
+                <div class="cell label">\(pk_{i,1}\)</div>
               </div>
-            </div>
 
-            <div class="chain-group">
-              <div class="chain-bracket">Message</div>
-              <div class="chain-rows">
-                <template x-for="(i, k) in messageRows" :key="k">
-                  <div class="wots-row">
-                    <template x-if="i === null">
-                      <div class="wots-ellipsis">&vellip;</div>
-                    </template>
-                    <template x-if="i !== null">
-                      <div class="wots-row-inner">
-                        <div class="wots-index" x-html="katex.renderToString('i=' + (i + 1))"></div>
-                        <button type="button" class="wots-digit" @click="bump(i)" x-text="messageDigits[i]"
-                                :title="'Increment digit ' + (i + 1)"></button>
-                        <div class="wots-track" x-effect="$el.replaceChildren(...chainCells(messageDigits[i]))"></div>
-                      </div>
-                    </template>
-                  </div>
-                </template>
-              </div>
-            </div>
-
-            <div class="chain-group">
-              <div class="chain-bracket">Checksum</div>
-              <div class="chain-rows">
-                <template x-for="(c, j) in checksumDigits" :key="j">
-                  <div class="wots-row">
-                    <div class="wots-row-inner">
-                      <div class="wots-index" x-html="katex.renderToString('i=' + (lengths.len1 + j + 1))"></div>
-                      <div class="wots-digit" x-text="c"></div>
-                      <div class="wots-track" x-effect="$el.replaceChildren(...chainCells(c))"></div>
+              <template x-for="(i, k) in columns" :key="k">
+                <div class="lamport-col" :class="i === null && 'ellipsis'">
+                  <template x-if="i === null">
+                    <div class="cell ellipsis-cell">&hellip;</div>
+                  </template>
+                  <template x-if="i !== null">
+                    <div class="lamport-col-inner">
+                      <button
+                        type="button"
+                        class="cell bit"
+                        @click="flip(i)"
+                        x-text="message[i]"
+                        :title="'Flip bit ' + (i + 1)"
+                      ></button>
+                      <div class="cell sk" :class="message[i] === 0 && 'revealed'"></div>
+                      <div class="cell sk" :class="message[i] === 1 && 'revealed'"></div>
+                      <div class="cell arrow">&darr;</div>
+                      <div class="cell pk" :class="message[i] === 0 && 'checked'"></div>
+                      <div class="cell pk" :class="message[i] === 1 && 'checked'"></div>
+                      <div class="col-index" x-html="katex.renderToString('i=' + (i + 1))"></div>
                     </div>
-                  </div>
-                </template>
-              </div>
+                  </template>
+                </div>
+              </template>
             </div>
+
+            <p class="hint">
+              Click a message bit to flip it. Filled \(sk\) values are revealed in the signature; outlined \(pk\) values
+              are the ones the verifier checks.
+            </p>
           </div>
 
-          <p class="hint" x-katex="'Checksum \\(C = ' + checksum + '\\)'"></p>
-          <p class="hint">Click a message digit to increment it. Filled values are revealed in the signature;
-            shaded values are computed by the signer, outlined values by the verifier.</p>
+          <aside class="results" data-template="results-panel"></aside>
         </div>
+      </section>
 
-        <div class="visualization" x-data="wotsCChains" x-show="state.plusC">
-          <h3>Visualization</h3>
+      <section class="scheme" x-data="scheme('wots')" x-show="selected === 'wots'">
+        <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
+        <p class="scheme-intro" x-show="!state.plusC">
+          WOTS signs an \(n\)-bit message with hash chains. The message is written as \(\mathrm{len}_1\) base-\(w\)
+          digits \(b_i\), followed by the \(\mathrm{len}_2\) base-\(w\) digits of the checksum
+          <strong>\(\boldsymbol{C = \sum_i (w - 1 - b_i)}\)</strong>. Chain \(i\) starts at a secret value \(sk_i\) and
+          takes \(w - 1\) hash calls to reach \(pk_i\). The signature reveals the value at position
+          <strong>\(\boldsymbol{b_i}\)</strong> of each chain, and the verifier completes the remaining
+          <strong>\(\boldsymbol{w - 1 - b_i}\)</strong> steps. Raising a message digit lowers the checksum, so a forger
+          would have to run a checksum chain backward.
+        </p>
 
-          <div class="wots-chains">
-            <div class="wots-row wots-header">
-              <div class="wots-track">
-                <span>\(sk_i\)</span><span>\(pk_i\)</span>
+        <p class="scheme-intro" x-show="state.plusC">
+          WOTS+C replaces the checksum chains of WOTS with a search. The signer hashes \(m \,\|\, \mathbf{count}\) into
+          a digest <strong>\(\boldsymbol{d}\)</strong> of \(\mathrm{len}_1\) base-\(w\) digits \(a_i\), and increments
+          the counter until the first <strong>\(\boldsymbol{l = \mathbf{len}_1 - z}\)</strong> digits sum to
+          <strong>\(\boldsymbol{S_{w,n}}\)</strong> and the last \(z\) are zero. The verifier checks both conditions, so
+          the signature carries \(l\) chain values and the counter. With the sum fixed, raising one digit lowers
+          another, which needs an earlier chain value.
+        </p>
+
+        <div class="explorer">
+          <aside class="parameters" data-template="parameters-panel"></aside>
+
+          <div class="visualization" x-data="wotsChains" x-show="!state.plusC">
+            <h3>Visualization</h3>
+
+            <div class="wots-chains">
+              <div class="wots-row wots-header">
+                <div class="wots-index"></div>
+                <div class="wots-digit"></div>
+                <div class="wots-track"><span>\(sk_i\)</span><span>\(pk_i\)</span></div>
               </div>
-            </div>
 
-            <div class="chain-group">
-              <div class="chain-bracket" x-katex="'\\(l\\) chains'"></div>
-              <div class="chain-rows">
-                <template x-for="(i, k) in rows" :key="k">
-                  <div class="wots-row">
-                    <template x-if="i === null">
-                      <div class="wots-ellipsis">&vellip;</div>
-                    </template>
-                    <template x-if="i !== null">
-                      <div class="wots-row-inner">
-                        <div class="wots-index" x-html="katex.renderToString('i=' + (i + 1))"></div>
-                        <div class="wots-digit" x-text="digits[i]"></div>
-                        <div class="wots-track" x-effect="$el.replaceChildren(...chainCells(digits[i]))"></div>
-                      </div>
-                    </template>
-                  </div>
-                </template>
-              </div>
-            </div>
-
-            <template x-if="state.z > 0">
-              <div class="chain-group omitted">
-                <div class="chain-bracket" x-katex="'\\(z\\) zero-chains'"></div>
+              <div class="chain-group">
+                <div class="chain-bracket">Message</div>
                 <div class="chain-rows">
-                  <template x-for="j in zeroRows" :key="j">
+                  <template x-for="(i, k) in messageRows" :key="k">
+                    <div class="wots-row">
+                      <template x-if="i === null">
+                        <div class="wots-ellipsis">&vellip;</div>
+                      </template>
+                      <template x-if="i !== null">
+                        <div class="wots-row-inner">
+                          <div class="wots-index" x-html="katex.renderToString('i=' + (i + 1))"></div>
+                          <button
+                            type="button"
+                            class="wots-digit"
+                            @click="bump(i)"
+                            x-text="messageDigits[i]"
+                            :title="'Increment digit ' + (i + 1)"
+                          ></button>
+                          <div class="wots-track" x-effect="$el.replaceChildren(...chainCells(messageDigits[i]))"></div>
+                        </div>
+                      </template>
+                    </div>
+                  </template>
+                </div>
+              </div>
+
+              <div class="chain-group">
+                <div class="chain-bracket">Checksum</div>
+                <div class="chain-rows">
+                  <template x-for="(c, j) in checksumDigits" :key="j">
                     <div class="wots-row">
                       <div class="wots-row-inner">
-                        <div class="wots-index" x-html="katex.renderToString('i=' + (l + j + 1))"></div>
-                        <div class="wots-digit">0</div>
-                        <div class="wots-track" x-effect="$el.replaceChildren(...chainCells(0))"></div>
+                        <div class="wots-index" x-html="katex.renderToString('i=' + (lengths.len1 + j + 1))"></div>
+                        <div class="wots-digit" x-text="c"></div>
+                        <div class="wots-track" x-effect="$el.replaceChildren(...chainCells(c))"></div>
                       </div>
                     </div>
                   </template>
                 </div>
               </div>
-            </template>
-          </div>
-
-          <p class="hint" x-katex="'\\(\\sum_{i=1}^{l} a_i = ' + digitSum + '\\)'"></p>
-          <p class="hint">A digest that meets both conditions, resampled when a parameter changes. Filled values are
-            revealed in the signature; shaded values are computed by the signer, outlined values by the verifier.
-            Zero-chains are not part of the signature.</p>
-        </div>
-
-        <aside class="results" data-template="results-panel"></aside>
-      </div>
-    </section>
-
-
-    <section class="scheme" x-data="scheme('xmss')" x-show="selected === 'xmss'">
-      <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
-      <p class="scheme-intro">
-        XMSS authenticates <strong>\(\boldsymbol{2^h}\)</strong> WOTS+C public keys as the leaves of a Merkle
-        tree of height \(h\), and the root is the public key. To sign, the signer takes the next unused leaf
-        \(i\), signs the randomized message digest with that leaf's WOTS+C key, and attaches the authentication
-        path, the <strong>\(\boldsymbol{h}\)</strong> sibling nodes from the leaf to the root. The signature is
-        <strong>\(\boldsymbol{(i, R, \sigma_{\mathbf{OTS}}, \mathbf{AuthPath}_i)}\)</strong>. The verifier
-        recomputes the leaf from \(\sigma_{\mathrm{OTS}}\), hashes up the path, and compares the result with the
-        root. Each leaf signs once, so the signer stores the index of the next unused leaf.
-      </p>
-
-      <div class="explorer">
-        <aside class="parameters" data-template="parameters-panel"></aside>
-
-        <div class="visualization" x-data="xmssTree">
-          <h3>Visualization</h3>
-
-          <div data-template="tree-diagram"></div>
-
-          <p class="hint">Each leaf is a WOTS+C public key: one hash call compresses the ends of its \(l\) chains.
-            Each inner node is one hash call on its two children, and the root is the public key.</p>
-        </div>
-
-        <aside class="results" data-template="results-panel"></aside>
-      </div>
-    </section>
-
-    <section class="scheme" x-data="scheme('xmss-mt')" x-show="selected === 'xmss-mt'">
-      <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
-      <p class="scheme-intro">
-        XMSS<sup>MT</sup> stacks <strong>\(\boldsymbol{d}\)</strong> layers of XMSS trees of height \(h'\) into a
-        hypertree of total height <strong>\(\boldsymbol{h = d \cdot h'}\)</strong>. The root of the top-layer tree is
-        the public key. The root of each lower tree is signed by a WOTS+C key from the tree above it, and a
-        bottom-layer WOTS+C key signs the randomized message digest. The signature holds the leaf index \(i\),
-        the randomness \(R\), and for each layer <strong>\(\boldsymbol{(\sigma_{\mathbf{OTS}}, \mathbf{AuthPath})}\)</strong>.
-        The verifier recomputes each layer's root from the one below and compares the top-layer root with the
-        public key. The signer stores the next unused bottom-layer leaf index.
-      </p>
-
-      <div class="explorer">
-        <aside class="parameters" data-template="parameters-panel"></aside>
-
-        <div class="visualization" x-data="xmssMtTree">
-          <h3>Visualization</h3>
-
-          <div data-template="tree-diagram"></div>
-
-          <p class="hint">Each leaf is a WOTS+C public key: one hash call compresses the ends of its \(l\) chains.
-            Each inner node is one hash call on its two children. Layers are numbered from the bottom, and the
-            top-layer root is the public key.</p>
-        </div>
-
-        <aside class="results" data-template="results-panel"></aside>
-      </div>
-    </section>
-
-    <section class="scheme" x-data="scheme('fxmss')" x-show="selected === 'fxmss'">
-      <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
-      <p class="scheme-intro">
-        FXMSS is an unbalanced Merkle tree (UXMSS) of WOTS+C leaves whose
-        <strong>\(\boldsymbol{\mathbf{depth}}\)</strong> the signer chooses at key generation. Signature \(q\) uses a
-        leaf at depth \(\min(q, \mathrm{depth})\), so signatures grow by one node up to the full depth. The key holds
-        <strong>\(\boldsymbol{\mathrm{depth} + 1}\)</strong> signatures, and the signer stores the next unused leaf index.
-      </p>
-
-      <div class="explorer">
-        <aside class="parameters" data-template="parameters-panel"></aside>
-
-        <div class="visualization" x-data="fxmssTree">
-          <h3>Visualization</h3>
-
-          <div data-template="tree-diagram"></div>
-
-          <p class="hint">Each leaf is a WOTS+C public key: one hash call compresses the ends of its \(l\) chains.
-            Each inner node is one hash call on its two children, and the root is the public key.</p>
-        </div>
-
-        <aside class="results" data-template="results-panel"></aside>
-      </div>
-    </section>
-
-    <section class="scheme" x-data="scheme('fors')" x-show="selected === 'fors'">
-      <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
-      <p class="scheme-intro">
-        FORS (Forest of Random Subsets) is a few-time signature made of <strong>\(\boldsymbol{k}\)</strong> Merkle trees of
-        height <strong>\(\boldsymbol{a}\)</strong> whose leaves are secret values, with the public key one
-        hash call on the \(k\) roots. The randomized message digest is split into \(k\) indices of \(a\) bits,
-        and the signature reveals the indexed leaf of each tree with its authentication path. Each signature
-        reveals \(k\) more leaves, so the probability of a forgery grows with the number of signatures
-        <strong>\(\boldsymbol{q}\)</strong>. FORS+C grinds a counter until the last tree's index is 0, which removes
-        that tree's authentication path from the signature.
-      </p>
-
-      <div class="explorer">
-        <aside class="parameters" data-template="parameters-panel"></aside>
-
-        <div class="visualization" x-data="forsForest">
-          <h3>Visualization</h3>
-
-          <div data-template="tree-diagram"></div>
-
-          <p class="hint">Each tree has \(2^a\) secret leaves; the filled square is the leaf a signature reveals.
-            The verifier hashes it up its authentication path to the tree's root and compresses the \(k\) roots
-            into the public key.</p>
-        </div>
-
-        <aside class="results" data-template="results-panel"></aside>
-      </div>
-    </section>
-
-    <section class="scheme" x-data="scheme('pors-fp')" x-show="selected === 'pors-fp'">
-      <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
-      <p class="scheme-intro">
-        PORS+FP is a few-time signature made of one Merkle tree of \(t = k \cdot 2^a\) secret leaves, filled
-        from the left, whose root is the public key. The randomized message digest selects
-        <strong>\(\boldsymbol{k}\)</strong> distinct leaves, and the signature reveals them with their Octopus
-        authentication set. The signer grinds the digest until that set has at most
-        <strong>\(\boldsymbol{m_{\max}}\)</strong> nodes, so every signature carries \(k + m_{\max}\) values.
-        Each signature reveals \(k\) more leaves, so the probability of a forgery grows with the number of
-        signatures <strong>\(\boldsymbol{q}\)</strong>.
-      </p>
-      <p class="hint spec-link">
-        Source:
-        <a href="https://github.com/BlockstreamResearch/SPHINCS-Parameters" target="_blank" rel="noopener">SPHINCS-Parameters</a>
-      </p>
-
-      <div class="explorer">
-        <aside class="parameters" data-template="parameters-panel"></aside>
-
-        <div class="visualization" x-data="porsTree">
-          <h3>Visualization</h3>
-
-          <div data-template="tree-diagram"></div>
-
-          <p class="hint">The tree has \(t\) secret leaves; the filled squares are leaves a signature reveals,
-            \(k\) in all. The verifier hashes them up with the authentication set to the root.</p>
-        </div>
-
-        <aside class="results" data-template="results-panel"></aside>
-      </div>
-    </section>
-
-    <section class="scheme" x-data="scheme('hg-wots')" x-show="selected === 'hg-wots'">
-      <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
-      <p class="scheme-intro">
-        <strong>TL;DR:</strong> Reusing a WOTS key exposes values on every chain, which drops its security from
-        about 128 bits to a few dozen. HG-WOTS hides most of its groups behind a group chain in each signature, so
-        groups that stayed hidden in earlier signatures remain unexposed, and the key can sign a few times while
-        its security falls gradually.
-      </p>
-      <p class="scheme-intro">
-        HG-WOTS splits the hash chains of a one-time key into <strong>\(\boldsymbol{k}\)</strong> groups of
-        \(s\) chains. The chain ends of a group hash into the start of a group chain, and the \(k\) group
-        chain ends hash into the public key. A signature hides <strong>\(\boldsymbol{j}\)</strong> groups and sends
-        one node on each hidden group chain, and reveals the other \(k - j\), sending one node on each of their
-        chains. The message picks the hidden groups and every position.
-      </p>
-      <p class="scheme-intro">
-        The distances to the chain ends add up to a fixed total, <strong>\(\boldsymbol{d_g}\)</strong> in each
-        revealed group and <strong>\(\boldsymbol{d_h}\)</strong> across the hidden groups. Moving one node
-        forward to sign a different message would force another node backward, which would mean inverting the
-        hash, so no checksum chains are needed. Each group chain carries message bits, and the forgery
-        probability grows with the number of signatures <strong>\(\boldsymbol{q}\)</strong>.
-      </p>
-
-      <div class="explorer">
-        <aside class="parameters" data-template="parameters-panel"></aside>
-
-        <div class="visualization" x-data="hgWotsLeaf">
-          <h3>Visualization
-            <button type="button" class="reset" @click="resample()">New message</button>
-          </h3>
-
-          <div data-template="tree-diagram"></div>
-
-          <p class="hint">One key signing a sampled message. Filled cells are the nodes the signature sends,
-            shaded cells the ones the signer computes to reach them, and outlined cells the ones the verifier
-            computes. A revealed group's group chain is walked from its start. A hidden group sends nothing
-            from its chains, drawn dashed.</p>
-        </div>
-
-        <aside class="results" data-template="results-panel"></aside>
-      </div>
-    </section>
-
-    <section class="scheme" x-data="scheme('haggrid')" x-show="selected === 'haggrid'">
-      <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
-      <p class="scheme-intro">
-        <strong>TL;DR:</strong> HagGrid nests HG-WOTS: each unit holds smaller units with their own chains, and at
-        every level the signature opens one unit and hides the rest, so every level carries message bits. A forger
-        needs earlier signatures that opened the same unit at every level, which buys more security per node than
-        HG-WOTS, at the cost of more hash calls to build the key and to verify.
-      </p>
-      <p class="scheme-intro">
-        HagGrid nests HG-WOTS. In HG-WOTS a group holds plain hash chains; in HagGrid a unit holds smaller
-        units, each with its own chain running up to its parent, repeated over several levels down to a bottom
-        group of chains. At every level the signature hides all units but one, sending one node on
-        each of their chains at a position the message picks, and opens the remaining one, so
-        every level carries message bits. In the opened bottom group it sends one node on each chain.
-      </p>
-
-      <div class="explorer">
-        <aside class="parameters" data-template="parameters-panel"></aside>
-
-        <div class="visualization" x-data="hagGridLeaf">
-          <h3>Visualization
-            <button type="button" class="reset" @click="resample()">New message</button>
-          </h3>
-
-          <div data-template="tree-diagram"></div>
-
-          <p class="hint">One key signing a sampled message. At every level the signature opens one unit,
-            whose chain the verifier walks from its start, and sends one node on the chain of each other unit.
-            Filled cells are the nodes the signature sends, shaded cells the ones the signer computes to reach
-            them, and outlined cells the ones the verifier computes. Only the units under the opened ones are
-            drawn.</p>
-        </div>
-
-        <aside class="results" data-template="results-panel"></aside>
-      </div>
-    </section>
-
-    <section class="scheme" x-data="scheme('hgt')" x-show="selected === 'hgt'">
-      <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
-      <p class="scheme-intro">
-        HGT is a Merkle tree of <strong>\(\boldsymbol{N}\)</strong> leaf keys, each an HG-WOTS or a HagGrid key.
-        The message hash picks <strong>\(\boldsymbol{K}\)</strong> distinct leaves, and the signature carries a
-        leaf signature for each with one Merkle multiproof up to the root. A separate field of the message hash
-        must pass a grinding threshold. The signer keeps no state and rebuilds every leaf for each signature, so
-        leaves are picked again across signatures, and the security after <strong>\(\boldsymbol{r}\)</strong>
-        signatures depends on the security of a leaf key after reuse.
-      </p>
-
-      <div class="explorer">
-        <aside class="parameters" data-template="parameters-panel"></aside>
-
-        <div class="visualization">
-          <h3>Visualization</h3>
-
-          <div x-data="hgtTree">
-            <div data-template="tree-diagram"></div>
-          </div>
-
-          <div x-data="hgWotsLeaf" x-show="state.leaf === 'HG-WOTS'">
-            <h4>One leaf
-              <button type="button" class="reset" @click="resample()">New message</button>
-            </h4>
-            <div data-template="tree-diagram"></div>
-          </div>
-          <div x-data="hagGridLeaf" x-show="state.leaf === 'HagGrid'">
-            <h4>One leaf
-              <button type="button" class="reset" @click="resample()">New message</button>
-            </h4>
-            <div data-template="tree-diagram"></div>
-          </div>
-
-          <p class="hint">The tree above, and one leaf signing a sampled message below. Filled cells are the
-            nodes the signature sends, shaded cells the ones the signer computes to reach them, and outlined cells
-            the ones the verifier computes.</p>
-        </div>
-
-        <aside class="results" data-template="results-panel"></aside>
-      </div>
-    </section>
-
-    <section class="scheme" x-data="scheme('sphincs')" x-show="selected === 'sphincs'">
-      <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
-      <p class="scheme-intro">
-        SPHINCS+, standardized as SLH-DSA in FIPS 205, places a FORS key pair at every bottom-layer leaf of an
-        XMSS<sup>MT</sup> hypertree. Signing hashes the message with randomness \(R\) into a digest that is split
-        into the <strong>\(\boldsymbol{k}\)</strong> FORS indices, a tree index, and a leaf index. The selected
-        leaf's FORS key signs the digest, the OTS key of that leaf signs the FORS public key, and each layer above
-        signs the root below it, as in XMSS<sup>MT</sup>. The signature is
-        <strong>\(\boldsymbol{(R, \sigma_{\mathbf{FORS}}, \sigma_{\mathbf{HT}})}\)</strong>. Because the digest
-        picks the leaf, the signer keeps no state, and the same FORS key pair can be selected more than once.
-        The OTS is WOTS.
-      </p>
-      <p class="hint spec-link">
-        Specification:
-        <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf" target="_blank" rel="noopener">SLH-DSA (FIPS 205)</a>
-      </p>
-
-      <div class="explorer wide-results">
-        <aside class="parameters" data-template="parameters-panel"></aside>
-
-        <div class="visualization" x-data="sphincsDiagram">
-          <h3>Visualization</h3>
-
-          <div data-template="tree-diagram"></div>
-
-          <p class="hint">Each hypertree leaf is an OTS public key, and each inner node is one hash call on its
-            two children. Under the selected bottom-layer leaf sits its FORS key pair: \(k\) trees of
-            \(2^a\) secret leaves whose roots one hash call compresses into the FORS public key.</p>
-        </div>
-
-        <aside class="results" data-template="results-panel"></aside>
-      </div>
-    </section>
-
-    <section class="scheme" x-data="scheme('shrincs')" x-show="selected === 'shrincs'">
-      <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
-      <p class="scheme-intro">
-        SHRINCS combines two hash-based signature schemes under one public key, and a signature from
-        either one passes verification. The <strong>stateful</strong> component is an FXMSS tree of
-        WOTS+C leaves, and the <strong>stateless</strong> component is SLH-DSA with a non-standard parameter
-        set. The signer uses the stateful component and falls back to the stateless one when signing state is
-        unavailable. Each component contributes a
-        root to the public key
-        <strong>\(\boldsymbol{\mathrm{pk\_seed} \,\|\, \mathrm{stateless\_root} \,\|\, \mathrm{stateful\_root}}\)</strong>,
-        and the first byte of a signature, the indicator byte, tells the verifier which component signed.
-        The parameters below start at the values given in the specification.
-      </p>
-      <p class="hint spec-link">
-        Specification:
-        <a href="https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md" target="_blank" rel="noopener">SHRINCS</a>
-      </p>
-
-      <div class="explorer wide-results">
-        <aside class="parameters" data-template="parameters-panel"></aside>
-
-        <div class="visualization" x-data="shrincsDiagram">
-          <h3>Visualization</h3>
-
-          <div data-template="tree-diagram"></div>
-
-          <p class="hint">The stateful component above and the stateless component below. A stateful
-            signature is checked against \(\mathrm{stateful\_root}\), a stateless one against
-            \(\mathrm{stateless\_root}\).</p>
-        </div>
-
-        <aside class="results two-columns" data-template="results-panel"></aside>
-      </div>
-    </section>
-
-    <section class="scheme" x-data="scheme('shrimps')" x-show="selected === 'shrimps'">
-      <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
-      <p class="scheme-intro">
-        SHRIMPS combines two SPHINCS+ instances under a single public key, which is a hash of the public keys of
-        both instances. The <strong>compact</strong> instance is parameterized for
-        <strong>\(\boldsymbol{q_s = n_{\text{dev}} \cdot n_{\text{dsig}}}\)</strong> signatures, where
-        \(n_{\text{dev}}\) is an upper bound on the number of device initializations and \(n_{\text{dsig}}\) the
-        number of signatures each device makes through it. The <strong>fallback</strong> instance has a large
-        \(q_s\). A device loaded from the seed derives both key pairs and keeps per-key state, signing through the
-        compact instance until it has made \(n_{\text{dsig}}\) signatures, then through the fallback instance.
-        A signature is a SPHINCS+ signature under the selected instance and the public key of the other instance,
-        the sibling public key. The compact instance uses WOTS+C and PORS+FP. The parameters below start at the
-        values in the Delving Bitcoin post, with the fallback at SLH-DSA-SHA2-128s.
-      </p>
-      <p class="hint spec-link">
-        Source:
-        <a href="https://delvingbitcoin.org/t/shrimps-2-5-kb-post-quantum-signatures-across-multiple-stateful-devices/2355" target="_blank" rel="noopener">SHRIMPS (Delving Bitcoin)</a>
-      </p>
-
-      <div class="explorer wide-results">
-        <aside class="parameters" data-template="parameters-panel"></aside>
-
-        <div class="visualization" x-data="shrimpsDiagram">
-          <h3>Visualization</h3>
-
-          <div data-template="tree-diagram"></div>
-
-          <p class="hint">The compact instance above and the fallback instance below. Under the compact
-            instance's selected bottom-layer leaf sits one PORS+FP tree of \(t = k \cdot 2^a\) secret leaves, of
-            which a signature reveals \(k\); under the fallback instance's sits a FORS key pair.</p>
-        </div>
-
-        <aside class="results two-columns" data-template="results-panel"></aside>
-      </div>
-    </section>
-
-    <footer class="site-footer">
-      <p>
-        Inspired by the
-        <a href="https://www.riva.xyz/tools/sphincs-parameter" target="_blank" rel="noopener">SPHINCS+ Parameter Explorer</a>
-        from Riva Labs.
-      </p>
-      <p>&copy; 2026 <a href="https://arminsabouri.com" target="_blank" rel="noopener">Armin Sabouri</a></p>
-    </footer>
-  </main>
-
-  <!-- Panels shared by every scheme section, rendered from its config. -->
-  <template id="parameters-panel">
-    <h3>Parameters
-      <template x-if="changed">
-        <button type="button" class="reset" @click="reset()">Reset</button>
-      </template>
-    </h3>
-    <template x-for="(p, i) in config.parameters" :key="p.key">
-      <div x-show="!p.show || p.show(state)" :class="p.group && { grouped: true, 'group-start': p.group !== config.parameters[i - 1]?.group }"
-           :style="p.group && `--group-color: ${config.groups[p.group]}`">
-        <template x-if="p.group && p.group !== config.parameters[i - 1]?.group">
-          <h4 class="parameter-group" x-text="p.group"></h4>
-        </template>
-        <template x-if="p.type === 'range'">
-          <label>
-            <span><span x-katex="p.label"></span>: <output x-text="p.display ? p.display(state[p.key]) : state[p.key]"></output>
-              <button type="button" class="tooltip-icon" :aria-describedby="tooltipId(p.key)">i</button></span>
-            <span class="tooltip" role="tooltip" :id="tooltipId(p.key)" x-katex="p.tooltip"></span>
-            <input type="range" :min="bound(p, 'min')" :max="bound(p, 'max')" :step="p.step" :list="p.ticks && ticksId(p.key)"
-                   x-model.number="state[p.key]">
-            <template x-if="p.ticks">
-              <datalist :id="ticksId(p.key)">
-                <template x-for="t in p.ticks" :key="t"><option :value="t"></option></template>
-              </datalist>
-            </template>
-          </label>
-        </template>
-        <template x-if="p.type === 'select'">
-          <label>
-            <span><span x-katex="p.label"></span>
-              <button type="button" class="tooltip-icon" :aria-describedby="tooltipId(p.key)">i</button></span>
-            <span class="tooltip" role="tooltip" :id="tooltipId(p.key)" x-katex="p.tooltip"></span>
-            <select x-model="state[p.key]">
-              <template x-for="o in p.options" :key="o"><option :value="o" x-text="o" :selected="o === state[p.key]"></option></template>
-            </select>
-          </label>
-        </template>
-        <template x-if="p.type === 'checkbox'">
-          <label class="toggle">
-            <input type="checkbox" x-model="state[p.key]">
-            <span><span x-katex="p.label"></span>
-              <button type="button" class="tooltip-icon" :aria-describedby="tooltipId(p.key)">i</button></span>
-            <span class="tooltip" role="tooltip" :id="tooltipId(p.key)" x-katex="p.tooltip"></span>
-          </label>
-        </template>
-      </div>
-    </template>
-  </template>
-
-  <template id="tree-diagram">
-    <svg class="xmss-tree" :view-box.camel="`0 0 ${drawing.width} ${drawing.height}`"
-         :style="`max-width: ${drawing.width}px`" x-html="drawing.svg"></svg>
-  </template>
-
-  <template id="results-panel">
-    <h3>Results</h3>
-    <p class="hint">Worst case estimates.</p>
-    <template x-if="config.groups && !config.columns">
-      <ul class="group-legend">
-        <template x-for="(color, name) in config.groups" :key="name">
-          <li :style="`--group-color: ${color}`" x-text="name"></li>
-        </template>
-      </ul>
-    </template>
-    <template x-for="(group, g) in config.results" :key="g">
-      <div x-show="!group.show || group.show(derived)" x-data="{ active: null }">
-        <template x-if="config.columns && g === headsIndex">
-          <div>
-            <div class="drag-series column-toggle">
-              <template x-for="(c, i) in config.columns" :key="c">
-                <button type="button" :aria-pressed="column === i" @click="column = i"
-                        :style="`--group-color: ${config.groups[c]}`" x-text="c"></button>
-              </template>
             </div>
-            <dl class="column-heads">
-              <div class="result-row">
-                <dt></dt>
-                <template x-for="(c, i) in config.columns" :key="c">
-                  <dd :class="i !== column && 'other-column'" :style="`--group-color: ${config.groups[c]}`" x-text="c"></dd>
-                </template>
+
+            <p class="hint" x-katex="'Checksum \\(C = ' + checksum + '\\)'"></p>
+            <p class="hint">
+              Click a message digit to increment it. Filled values are revealed in the signature; shaded values are
+              computed by the signer, outlined values by the verifier.
+            </p>
+          </div>
+
+          <div class="visualization" x-data="wotsCChains" x-show="state.plusC">
+            <h3>Visualization</h3>
+
+            <div class="wots-chains">
+              <div class="wots-row wots-header">
+                <div class="wots-track"><span>\(sk_i\)</span><span>\(pk_i\)</span></div>
               </div>
-            </dl>
-          </div>
-        </template>
-        <template x-if="group.heading">
-          <h4><span x-text="group.heading"></span>
-            <template x-if="group.tooltip">
-              <span>
-                <button type="button" class="tooltip-icon" :aria-describedby="tooltipId('g' + g)">i</button>
-                <span class="tooltip" role="tooltip" :id="tooltipId('g' + g)" x-katex="group.tooltip"></span>
-              </span>
-            </template>
-          </h4>
-        </template>
-        <template x-if="group.bar">
-          <div class="sig-bar">
-            <div class="sig-bar-track">
-              <template x-for="part in barParts(group)" :key="part.index">
-                <button type="button" class="sig-bar-seg" :class="active === part.index && 'active'"
-                        :style="`width: ${part.width}%; --group-color: ${config.groups?.[part.row.group ?? group.group] ?? 'var(--c-94d2bd)'}`"
-                        :aria-label="barLabel(part.row)"
-                        @mouseenter="active = part.index" @mouseleave="active = null"
-                        @focus="active = part.index" @blur="active = null"></button>
-              </template>
-            </div>
-            <p class="sig-bar-readout" x-katex="barReadout(group, active)"></p>
-          </div>
-        </template>
-        <template x-if="!!group.tradeoff">
-          <p class="hint">Drag a vertex to change the parameters.</p>
-        </template>
-        <template x-if="!!group.tradeoff && group.series.length > 1">
-          <div class="drag-series">
-            <span>Drag</span>
-            <template x-for="(s, i) in group.series" :key="s.name">
-              <button type="button" :aria-pressed="dragSeries === i" @click="dragSeries = i"
-                      :style="`--group-color: ${s.color}`" x-text="s.name"></button>
-            </template>
-          </div>
-        </template>
-        <template x-if="!!group.tradeoff">
-          <svg class="tradeoff" :class="drag && 'dragging'"
-               :view-box.camel="`0 0 ${group.tradeoff(derived, dragSeries).width} ${group.tradeoff(derived, dragSeries).height}`"
-               @pointerdown="tradeoffGrab(group, $event)"
-               @pointermove="tradeoffDrag(group, $event)"
-               @pointerup="tradeoffRelease()" @pointercancel="tradeoffRelease()"
-               x-html="group.tradeoff(derived, dragSeries).svg" role="img"
-               aria-label="Tradeoff diagram of block space consumption, signature generation speed, verification speed, key generation speed and signing budget"></svg>
-        </template>
-        <dl>
-          <template x-for="(row, r) in group.rows" :key="r">
-            <template x-if="(!group.show || group.show(derived)) && (!row.show || row.show(derived))">
-              <div class="result-row"
-                   :class="{ grouped: !!(row.group ?? group.group), highlight: active === r }"
-                   :style="(row.group ?? group.group) && `--group-color: ${config.groups[row.group ?? group.group]}`">
-                <dt><span x-katex="row.label"></span>
-                  <template x-if="row.tooltip">
-                    <span>
-                      <button type="button" class="tooltip-icon" :aria-describedby="tooltipId('g' + g, 'r' + r)">i</button>
-                      <span class="tooltip" role="tooltip" :id="tooltipId('g' + g, 'r' + r)" x-katex="row.tooltip"></span>
-                    </span>
+
+              <div class="chain-group">
+                <div class="chain-bracket" x-katex="'\\(l\\) chains'"></div>
+                <div class="chain-rows">
+                  <template x-for="(i, k) in rows" :key="k">
+                    <div class="wots-row">
+                      <template x-if="i === null">
+                        <div class="wots-ellipsis">&vellip;</div>
+                      </template>
+                      <template x-if="i !== null">
+                        <div class="wots-row-inner">
+                          <div class="wots-index" x-html="katex.renderToString('i=' + (i + 1))"></div>
+                          <div class="wots-digit" x-text="digits[i]"></div>
+                          <div class="wots-track" x-effect="$el.replaceChildren(...chainCells(digits[i]))"></div>
+                        </div>
+                      </template>
+                    </div>
                   </template>
-                </dt>
-                <template x-if="!row.values">
-                  <dd x-katex="row.value(derived)"></dd>
-                </template>
-                <template x-for="(v, c) in (row.values || [])" :key="c">
-                  <dd :class="c !== column && 'other-column'"
-                      :style="config.columns && `--group-color: ${config.groups[config.columns[c]]}`"
-                      x-katex="v(derived)"></dd>
+                </div>
+              </div>
+
+              <template x-if="state.z > 0">
+                <div class="chain-group omitted">
+                  <div class="chain-bracket" x-katex="'\\(z\\) zero-chains'"></div>
+                  <div class="chain-rows">
+                    <template x-for="j in zeroRows" :key="j">
+                      <div class="wots-row">
+                        <div class="wots-row-inner">
+                          <div class="wots-index" x-html="katex.renderToString('i=' + (l + j + 1))"></div>
+                          <div class="wots-digit">0</div>
+                          <div class="wots-track" x-effect="$el.replaceChildren(...chainCells(0))"></div>
+                        </div>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+              </template>
+            </div>
+
+            <p class="hint" x-katex="'\\(\\sum_{i=1}^{l} a_i = ' + digitSum + '\\)'"></p>
+            <p class="hint">
+              A digest that meets both conditions, resampled when a parameter changes. Filled values are revealed in the
+              signature; shaded values are computed by the signer, outlined values by the verifier. Zero-chains are not
+              part of the signature.
+            </p>
+          </div>
+
+          <aside class="results" data-template="results-panel"></aside>
+        </div>
+      </section>
+
+      <section class="scheme" x-data="scheme('xmss')" x-show="selected === 'xmss'">
+        <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
+        <p class="scheme-intro">
+          XMSS authenticates <strong>\(\boldsymbol{2^h}\)</strong> WOTS+C public keys as the leaves of a Merkle tree of
+          height \(h\), and the root is the public key. To sign, the signer takes the next unused leaf \(i\), signs the
+          randomized message digest with that leaf's WOTS+C key, and attaches the authentication path, the
+          <strong>\(\boldsymbol{h}\)</strong> sibling nodes from the leaf to the root. The signature is
+          <strong>\(\boldsymbol{(i, R, \sigma_{\mathbf{OTS}}, \mathbf{AuthPath}_i)}\)</strong>. The verifier recomputes
+          the leaf from \(\sigma_{\mathrm{OTS}}\), hashes up the path, and compares the result with the root. Each leaf
+          signs once, so the signer stores the index of the next unused leaf.
+        </p>
+
+        <div class="explorer">
+          <aside class="parameters" data-template="parameters-panel"></aside>
+
+          <div class="visualization" x-data="xmssTree">
+            <h3>Visualization</h3>
+
+            <div data-template="tree-diagram"></div>
+
+            <p class="hint">
+              Each leaf is a WOTS+C public key: one hash call compresses the ends of its \(l\) chains. Each inner node
+              is one hash call on its two children, and the root is the public key.
+            </p>
+          </div>
+
+          <aside class="results" data-template="results-panel"></aside>
+        </div>
+      </section>
+
+      <section class="scheme" x-data="scheme('xmss-mt')" x-show="selected === 'xmss-mt'">
+        <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
+        <p class="scheme-intro">
+          XMSS<sup>MT</sup> stacks <strong>\(\boldsymbol{d}\)</strong> layers of XMSS trees of height \(h'\) into a
+          hypertree of total height <strong>\(\boldsymbol{h = d \cdot h'}\)</strong>. The root of the top-layer tree is
+          the public key. The root of each lower tree is signed by a WOTS+C key from the tree above it, and a
+          bottom-layer WOTS+C key signs the randomized message digest. The signature holds the leaf index \(i\), the
+          randomness \(R\), and for each layer
+          <strong>\(\boldsymbol{(\sigma_{\mathbf{OTS}}, \mathbf{AuthPath})}\)</strong>. The verifier recomputes each
+          layer's root from the one below and compares the top-layer root with the public key. The signer stores the
+          next unused bottom-layer leaf index.
+        </p>
+
+        <div class="explorer">
+          <aside class="parameters" data-template="parameters-panel"></aside>
+
+          <div class="visualization" x-data="xmssMtTree">
+            <h3>Visualization</h3>
+
+            <div data-template="tree-diagram"></div>
+
+            <p class="hint">
+              Each leaf is a WOTS+C public key: one hash call compresses the ends of its \(l\) chains. Each inner node
+              is one hash call on its two children. Layers are numbered from the bottom, and the top-layer root is the
+              public key.
+            </p>
+          </div>
+
+          <aside class="results" data-template="results-panel"></aside>
+        </div>
+      </section>
+
+      <section class="scheme" x-data="scheme('fxmss')" x-show="selected === 'fxmss'">
+        <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
+        <p class="scheme-intro">
+          FXMSS is an unbalanced Merkle tree (UXMSS) of WOTS+C leaves whose
+          <strong>\(\boldsymbol{\mathbf{depth}}\)</strong> the signer chooses at key generation. Signature \(q\) uses a
+          leaf at depth \(\min(q, \mathrm{depth})\), so signatures grow by one node up to the full depth. The key holds
+          <strong>\(\boldsymbol{\mathrm{depth} + 1}\)</strong> signatures, and the signer stores the next unused leaf
+          index.
+        </p>
+
+        <div class="explorer">
+          <aside class="parameters" data-template="parameters-panel"></aside>
+
+          <div class="visualization" x-data="fxmssTree">
+            <h3>Visualization</h3>
+
+            <div data-template="tree-diagram"></div>
+
+            <p class="hint">
+              Each leaf is a WOTS+C public key: one hash call compresses the ends of its \(l\) chains. Each inner node
+              is one hash call on its two children, and the root is the public key.
+            </p>
+          </div>
+
+          <aside class="results" data-template="results-panel"></aside>
+        </div>
+      </section>
+
+      <section class="scheme" x-data="scheme('fors')" x-show="selected === 'fors'">
+        <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
+        <p class="scheme-intro">
+          FORS (Forest of Random Subsets) is a few-time signature made of <strong>\(\boldsymbol{k}\)</strong> Merkle
+          trees of height <strong>\(\boldsymbol{a}\)</strong> whose leaves are secret values, with the public key one
+          hash call on the \(k\) roots. The randomized message digest is split into \(k\) indices of \(a\) bits, and the
+          signature reveals the indexed leaf of each tree with its authentication path. Each signature reveals \(k\)
+          more leaves, so the probability of a forgery grows with the number of signatures
+          <strong>\(\boldsymbol{q}\)</strong>. FORS+C grinds a counter until the last tree's index is 0, which removes
+          that tree's authentication path from the signature.
+        </p>
+
+        <div class="explorer">
+          <aside class="parameters" data-template="parameters-panel"></aside>
+
+          <div class="visualization" x-data="forsForest">
+            <h3>Visualization</h3>
+
+            <div data-template="tree-diagram"></div>
+
+            <p class="hint">
+              Each tree has \(2^a\) secret leaves; the filled square is the leaf a signature reveals. The verifier
+              hashes it up its authentication path to the tree's root and compresses the \(k\) roots into the public
+              key.
+            </p>
+          </div>
+
+          <aside class="results" data-template="results-panel"></aside>
+        </div>
+      </section>
+
+      <section class="scheme" x-data="scheme('pors-fp')" x-show="selected === 'pors-fp'">
+        <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
+        <p class="scheme-intro">
+          PORS+FP is a few-time signature made of one Merkle tree of \(t = k \cdot 2^a\) secret leaves, filled from the
+          left, whose root is the public key. The randomized message digest selects
+          <strong>\(\boldsymbol{k}\)</strong> distinct leaves, and the signature reveals them with their Octopus
+          authentication set. The signer grinds the digest until that set has at most
+          <strong>\(\boldsymbol{m_{\max}}\)</strong> nodes, so every signature carries \(k + m_{\max}\) values. Each
+          signature reveals \(k\) more leaves, so the probability of a forgery grows with the number of signatures
+          <strong>\(\boldsymbol{q}\)</strong>.
+        </p>
+        <p class="hint spec-link">
+          Source:
+          <a href="https://github.com/BlockstreamResearch/SPHINCS-Parameters" target="_blank" rel="noopener"
+            >SPHINCS-Parameters</a
+          >
+        </p>
+
+        <div class="explorer">
+          <aside class="parameters" data-template="parameters-panel"></aside>
+
+          <div class="visualization" x-data="porsTree">
+            <h3>Visualization</h3>
+
+            <div data-template="tree-diagram"></div>
+
+            <p class="hint">
+              The tree has \(t\) secret leaves; the filled squares are leaves a signature reveals, \(k\) in all. The
+              verifier hashes them up with the authentication set to the root.
+            </p>
+          </div>
+
+          <aside class="results" data-template="results-panel"></aside>
+        </div>
+      </section>
+
+      <section class="scheme" x-data="scheme('hg-wots')" x-show="selected === 'hg-wots'">
+        <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
+        <p class="scheme-intro">
+          <strong>TL;DR:</strong> Reusing a WOTS key exposes values on every chain, which drops its security from about
+          128 bits to a few dozen. HG-WOTS hides most of its groups behind a group chain in each signature, so groups
+          that stayed hidden in earlier signatures remain unexposed, and the key can sign a few times while its security
+          falls gradually.
+        </p>
+        <p class="scheme-intro">
+          HG-WOTS splits the hash chains of a one-time key into <strong>\(\boldsymbol{k}\)</strong> groups of \(s\)
+          chains. The chain ends of a group hash into the start of a group chain, and the \(k\) group chain ends hash
+          into the public key. A signature hides <strong>\(\boldsymbol{j}\)</strong> groups and sends one node on each
+          hidden group chain, and reveals the other \(k - j\), sending one node on each of their chains. The message
+          picks the hidden groups and every position.
+        </p>
+        <p class="scheme-intro">
+          The distances to the chain ends add up to a fixed total, <strong>\(\boldsymbol{d_g}\)</strong> in each
+          revealed group and <strong>\(\boldsymbol{d_h}\)</strong> across the hidden groups. Moving one node forward to
+          sign a different message would force another node backward, which would mean inverting the hash, so no
+          checksum chains are needed. Each group chain carries message bits, and the forgery probability grows with the
+          number of signatures <strong>\(\boldsymbol{q}\)</strong>.
+        </p>
+
+        <div class="explorer">
+          <aside class="parameters" data-template="parameters-panel"></aside>
+
+          <div class="visualization" x-data="hgWotsLeaf">
+            <h3>
+              Visualization
+              <button type="button" class="reset" @click="resample()">New message</button>
+            </h3>
+
+            <div data-template="tree-diagram"></div>
+
+            <p class="hint">
+              One key signing a sampled message. Filled cells are the nodes the signature sends, shaded cells the ones
+              the signer computes to reach them, and outlined cells the ones the verifier computes. A revealed group's
+              group chain is walked from its start. A hidden group sends nothing from its chains, drawn dashed.
+            </p>
+          </div>
+
+          <aside class="results" data-template="results-panel"></aside>
+        </div>
+      </section>
+
+      <section class="scheme" x-data="scheme('haggrid')" x-show="selected === 'haggrid'">
+        <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
+        <p class="scheme-intro">
+          <strong>TL;DR:</strong> HagGrid nests HG-WOTS: each unit holds smaller units with their own chains, and at
+          every level the signature opens one unit and hides the rest, so every level carries message bits. A forger
+          needs earlier signatures that opened the same unit at every level, which buys more security per node than
+          HG-WOTS, at the cost of more hash calls to build the key and to verify.
+        </p>
+        <p class="scheme-intro">
+          HagGrid nests HG-WOTS. In HG-WOTS a group holds plain hash chains; in HagGrid a unit holds smaller units, each
+          with its own chain running up to its parent, repeated over several levels down to a bottom group of chains. At
+          every level the signature hides all units but one, sending one node on each of their chains at a position the
+          message picks, and opens the remaining one, so every level carries message bits. In the opened bottom group it
+          sends one node on each chain.
+        </p>
+
+        <div class="explorer">
+          <aside class="parameters" data-template="parameters-panel"></aside>
+
+          <div class="visualization" x-data="hagGridLeaf">
+            <h3>
+              Visualization
+              <button type="button" class="reset" @click="resample()">New message</button>
+            </h3>
+
+            <div data-template="tree-diagram"></div>
+
+            <p class="hint">
+              One key signing a sampled message. At every level the signature opens one unit, whose chain the verifier
+              walks from its start, and sends one node on the chain of each other unit. Filled cells are the nodes the
+              signature sends, shaded cells the ones the signer computes to reach them, and outlined cells the ones the
+              verifier computes. Only the units under the opened ones are drawn.
+            </p>
+          </div>
+
+          <aside class="results" data-template="results-panel"></aside>
+        </div>
+      </section>
+
+      <section class="scheme" x-data="scheme('hgt')" x-show="selected === 'hgt'">
+        <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
+        <p class="scheme-intro">
+          HGT is a Merkle tree of <strong>\(\boldsymbol{N}\)</strong> leaf keys, each an HG-WOTS or a HagGrid key. The
+          message hash picks <strong>\(\boldsymbol{K}\)</strong> distinct leaves, and the signature carries a leaf
+          signature for each with one Merkle multiproof up to the root. A separate field of the message hash must pass a
+          grinding threshold. The signer keeps no state and rebuilds every leaf for each signature, so leaves are picked
+          again across signatures, and the security after <strong>\(\boldsymbol{r}\)</strong>
+          signatures depends on the security of a leaf key after reuse.
+        </p>
+
+        <div class="explorer">
+          <aside class="parameters" data-template="parameters-panel"></aside>
+
+          <div class="visualization">
+            <h3>Visualization</h3>
+
+            <div x-data="hgtTree">
+              <div data-template="tree-diagram"></div>
+            </div>
+
+            <div x-data="hgWotsLeaf" x-show="state.leaf === 'HG-WOTS'">
+              <h4>
+                One leaf
+                <button type="button" class="reset" @click="resample()">New message</button>
+              </h4>
+              <div data-template="tree-diagram"></div>
+            </div>
+            <div x-data="hagGridLeaf" x-show="state.leaf === 'HagGrid'">
+              <h4>
+                One leaf
+                <button type="button" class="reset" @click="resample()">New message</button>
+              </h4>
+              <div data-template="tree-diagram"></div>
+            </div>
+
+            <p class="hint">
+              The tree above, and one leaf signing a sampled message below. Filled cells are the nodes the signature
+              sends, shaded cells the ones the signer computes to reach them, and outlined cells the ones the verifier
+              computes.
+            </p>
+          </div>
+
+          <aside class="results" data-template="results-panel"></aside>
+        </div>
+      </section>
+
+      <section class="scheme" x-data="scheme('sphincs')" x-show="selected === 'sphincs'">
+        <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
+        <p class="scheme-intro">
+          SPHINCS+, standardized as SLH-DSA in FIPS 205, places a FORS key pair at every bottom-layer leaf of an
+          XMSS<sup>MT</sup> hypertree. Signing hashes the message with randomness \(R\) into a digest that is split into
+          the <strong>\(\boldsymbol{k}\)</strong> FORS indices, a tree index, and a leaf index. The selected leaf's FORS
+          key signs the digest, the OTS key of that leaf signs the FORS public key, and each layer above signs the root
+          below it, as in XMSS<sup>MT</sup>. The signature is
+          <strong>\(\boldsymbol{(R, \sigma_{\mathbf{FORS}}, \sigma_{\mathbf{HT}})}\)</strong>. Because the digest picks
+          the leaf, the signer keeps no state, and the same FORS key pair can be selected more than once. The OTS is
+          WOTS.
+        </p>
+        <p class="hint spec-link">
+          Specification:
+          <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf" target="_blank" rel="noopener"
+            >SLH-DSA (FIPS 205)</a
+          >
+        </p>
+
+        <div class="explorer wide-results">
+          <aside class="parameters" data-template="parameters-panel"></aside>
+
+          <div class="visualization" x-data="sphincsDiagram">
+            <h3>Visualization</h3>
+
+            <div data-template="tree-diagram"></div>
+
+            <p class="hint">
+              Each hypertree leaf is an OTS public key, and each inner node is one hash call on its two children. Under
+              the selected bottom-layer leaf sits its FORS key pair: \(k\) trees of \(2^a\) secret leaves whose roots
+              one hash call compresses into the FORS public key.
+            </p>
+          </div>
+
+          <aside class="results" data-template="results-panel"></aside>
+        </div>
+      </section>
+
+      <section class="scheme" x-data="scheme('shrincs')" x-show="selected === 'shrincs'">
+        <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
+        <p class="scheme-intro">
+          SHRINCS combines two hash-based signature schemes under one public key, and a signature from either one passes
+          verification. The <strong>stateful</strong> component is an FXMSS tree of WOTS+C leaves, and the
+          <strong>stateless</strong> component is SLH-DSA with a non-standard parameter set. The signer uses the
+          stateful component and falls back to the stateless one when signing state is unavailable. Each component
+          contributes a root to the public key
+          <strong
+            >\(\boldsymbol{\mathrm{pk\_seed} \,\|\, \mathrm{stateless\_root} \,\|\, \mathrm{stateful\_root}}\)</strong
+          >, and the first byte of a signature, the indicator byte, tells the verifier which component signed. The
+          parameters below start at the values given in the specification.
+        </p>
+        <p class="hint spec-link">
+          Specification:
+          <a href="https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md" target="_blank" rel="noopener"
+            >SHRINCS</a
+          >
+        </p>
+
+        <div class="explorer wide-results">
+          <aside class="parameters" data-template="parameters-panel"></aside>
+
+          <div class="visualization" x-data="shrincsDiagram">
+            <h3>Visualization</h3>
+
+            <div data-template="tree-diagram"></div>
+
+            <p class="hint">
+              The stateful component above and the stateless component below. A stateful signature is checked against
+              \(\mathrm{stateful\_root}\), a stateless one against \(\mathrm{stateless\_root}\).
+            </p>
+          </div>
+
+          <aside class="results two-columns" data-template="results-panel"></aside>
+        </div>
+      </section>
+
+      <section class="scheme" x-data="scheme('shrimps')" x-show="selected === 'shrimps'">
+        <h2 x-html="typeof config.title === 'function' ? config.title(state) : config.title"></h2>
+        <p class="scheme-intro">
+          SHRIMPS combines two SPHINCS+ instances under a single public key, which is a hash of the public keys of both
+          instances. The <strong>compact</strong> instance is parameterized for
+          <strong>\(\boldsymbol{q_s = n_{\text{dev}} \cdot n_{\text{dsig}}}\)</strong> signatures, where
+          \(n_{\text{dev}}\) is an upper bound on the number of device initializations and \(n_{\text{dsig}}\) the
+          number of signatures each device makes through it. The <strong>fallback</strong> instance has a large \(q_s\).
+          A device loaded from the seed derives both key pairs and keeps per-key state, signing through the compact
+          instance until it has made \(n_{\text{dsig}}\) signatures, then through the fallback instance. A signature is
+          a SPHINCS+ signature under the selected instance and the public key of the other instance, the sibling public
+          key. The compact instance uses WOTS+C and PORS+FP. The parameters below start at the values in the Delving
+          Bitcoin post, with the fallback at SLH-DSA-SHA2-128s.
+        </p>
+        <p class="hint spec-link">
+          Source:
+          <a
+            href="https://delvingbitcoin.org/t/shrimps-2-5-kb-post-quantum-signatures-across-multiple-stateful-devices/2355"
+            target="_blank"
+            rel="noopener"
+            >SHRIMPS (Delving Bitcoin)</a
+          >
+        </p>
+
+        <div class="explorer wide-results">
+          <aside class="parameters" data-template="parameters-panel"></aside>
+
+          <div class="visualization" x-data="shrimpsDiagram">
+            <h3>Visualization</h3>
+
+            <div data-template="tree-diagram"></div>
+
+            <p class="hint">
+              The compact instance above and the fallback instance below. Under the compact instance's selected
+              bottom-layer leaf sits one PORS+FP tree of \(t = k \cdot 2^a\) secret leaves, of which a signature reveals
+              \(k\); under the fallback instance's sits a FORS key pair.
+            </p>
+          </div>
+
+          <aside class="results two-columns" data-template="results-panel"></aside>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <p>
+          Inspired by the
+          <a href="https://www.riva.xyz/tools/sphincs-parameter" target="_blank" rel="noopener"
+            >SPHINCS+ Parameter Explorer</a
+          >
+          from Riva Labs.
+        </p>
+        <p>&copy; 2026 <a href="https://arminsabouri.com" target="_blank" rel="noopener">Armin Sabouri</a></p>
+      </footer>
+    </main>
+
+    <!-- Panels shared by every scheme section, rendered from its config. -->
+    <template id="parameters-panel">
+      <h3>
+        Parameters
+        <template x-if="changed">
+          <button type="button" class="reset" @click="reset()">Reset</button>
+        </template>
+      </h3>
+      <template x-for="(p, i) in config.parameters" :key="p.key">
+        <div
+          x-show="!p.show || p.show(state)"
+          :class="p.group && { grouped: true, 'group-start': p.group !== config.parameters[i - 1]?.group }"
+          :style="p.group && `--group-color: ${config.groups[p.group]}`"
+        >
+          <template x-if="p.group && p.group !== config.parameters[i - 1]?.group">
+            <h4 class="parameter-group" x-text="p.group"></h4>
+          </template>
+          <template x-if="p.type === 'range'">
+            <label>
+              <span
+                ><span x-katex="p.label"></span>:
+                <output x-text="p.display ? p.display(state[p.key]) : state[p.key]"></output>
+                <button type="button" class="tooltip-icon" :aria-describedby="tooltipId(p.key)">i</button></span
+              >
+              <span class="tooltip" role="tooltip" :id="tooltipId(p.key)" x-katex="p.tooltip"></span>
+              <input
+                type="range"
+                :min="bound(p, 'min')"
+                :max="bound(p, 'max')"
+                :step="p.step"
+                :list="p.ticks && ticksId(p.key)"
+                x-model.number="state[p.key]"
+              />
+              <template x-if="p.ticks">
+                <datalist :id="ticksId(p.key)">
+                  <template x-for="t in p.ticks" :key="t"><option :value="t"></option></template>
+                </datalist>
+              </template>
+            </label>
+          </template>
+          <template x-if="p.type === 'select'">
+            <label>
+              <span
+                ><span x-katex="p.label"></span>
+                <button type="button" class="tooltip-icon" :aria-describedby="tooltipId(p.key)">i</button></span
+              >
+              <span class="tooltip" role="tooltip" :id="tooltipId(p.key)" x-katex="p.tooltip"></span>
+              <select x-model="state[p.key]">
+                <template x-for="o in p.options" :key="o"
+                  ><option :value="o" x-text="o" :selected="o === state[p.key]"></option
+                ></template>
+              </select>
+            </label>
+          </template>
+          <template x-if="p.type === 'checkbox'">
+            <label class="toggle">
+              <input type="checkbox" x-model="state[p.key]" />
+              <span
+                ><span x-katex="p.label"></span>
+                <button type="button" class="tooltip-icon" :aria-describedby="tooltipId(p.key)">i</button></span
+              >
+              <span class="tooltip" role="tooltip" :id="tooltipId(p.key)" x-katex="p.tooltip"></span>
+            </label>
+          </template>
+        </div>
+      </template>
+    </template>
+
+    <template id="tree-diagram">
+      <svg
+        class="xmss-tree"
+        :view-box.camel="`0 0 ${drawing.width} ${drawing.height}`"
+        :style="`max-width: ${drawing.width}px`"
+        x-html="drawing.svg"
+      ></svg>
+    </template>
+
+    <template id="results-panel">
+      <h3>Results</h3>
+      <p class="hint">Worst case estimates.</p>
+      <template x-if="config.groups && !config.columns">
+        <ul class="group-legend">
+          <template x-for="(color, name) in config.groups" :key="name">
+            <li :style="`--group-color: ${color}`" x-text="name"></li>
+          </template>
+        </ul>
+      </template>
+      <template x-for="(group, g) in config.results" :key="g">
+        <div x-show="!group.show || group.show(derived)" x-data="{ active: null }">
+          <template x-if="config.columns && g === headsIndex">
+            <div>
+              <div class="drag-series column-toggle">
+                <template x-for="(c, i) in config.columns" :key="c">
+                  <button
+                    type="button"
+                    :aria-pressed="column === i"
+                    @click="column = i"
+                    :style="`--group-color: ${config.groups[c]}`"
+                    x-text="c"
+                  ></button>
                 </template>
               </div>
-            </template>
+              <dl class="column-heads">
+                <div class="result-row">
+                  <dt></dt>
+                  <template x-for="(c, i) in config.columns" :key="c">
+                    <dd
+                      :class="i !== column && 'other-column'"
+                      :style="`--group-color: ${config.groups[c]}`"
+                      x-text="c"
+                    ></dd>
+                  </template>
+                </div>
+              </dl>
+            </div>
           </template>
-        </dl>
-      </div>
+          <template x-if="group.heading">
+            <h4>
+              <span x-text="group.heading"></span>
+              <template x-if="group.tooltip">
+                <span>
+                  <button type="button" class="tooltip-icon" :aria-describedby="tooltipId('g' + g)">i</button>
+                  <span class="tooltip" role="tooltip" :id="tooltipId('g' + g)" x-katex="group.tooltip"></span>
+                </span>
+              </template>
+            </h4>
+          </template>
+          <template x-if="group.bar">
+            <div class="sig-bar">
+              <div class="sig-bar-track">
+                <template x-for="part in barParts(group)" :key="part.index">
+                  <button
+                    type="button"
+                    class="sig-bar-seg"
+                    :class="active === part.index && 'active'"
+                    :style="`width: ${part.width}%; --group-color: ${config.groups?.[part.row.group ?? group.group] ?? 'var(--c-94d2bd)'}`"
+                    :aria-label="barLabel(part.row)"
+                    @mouseenter="active = part.index"
+                    @mouseleave="active = null"
+                    @focus="active = part.index"
+                    @blur="active = null"
+                  ></button>
+                </template>
+              </div>
+              <p class="sig-bar-readout" x-katex="barReadout(group, active)"></p>
+            </div>
+          </template>
+          <template x-if="!!group.tradeoff">
+            <p class="hint">Drag a vertex to change the parameters.</p>
+          </template>
+          <template x-if="!!group.tradeoff && group.series.length > 1">
+            <div class="drag-series">
+              <span>Drag</span>
+              <template x-for="(s, i) in group.series" :key="s.name">
+                <button
+                  type="button"
+                  :aria-pressed="dragSeries === i"
+                  @click="dragSeries = i"
+                  :style="`--group-color: ${s.color}`"
+                  x-text="s.name"
+                ></button>
+              </template>
+            </div>
+          </template>
+          <template x-if="!!group.tradeoff">
+            <svg
+              class="tradeoff"
+              :class="drag && 'dragging'"
+              :view-box.camel="`0 0 ${group.tradeoff(derived, dragSeries).width} ${group.tradeoff(derived, dragSeries).height}`"
+              @pointerdown="tradeoffGrab(group, $event)"
+              @pointermove="tradeoffDrag(group, $event)"
+              @pointerup="tradeoffRelease()"
+              @pointercancel="tradeoffRelease()"
+              x-html="group.tradeoff(derived, dragSeries).svg"
+              role="img"
+              aria-label="Tradeoff diagram of block space consumption, signature generation speed, verification speed, key generation speed and signing budget"
+            ></svg>
+          </template>
+          <dl>
+            <template x-for="(row, r) in group.rows" :key="r">
+              <template x-if="(!group.show || group.show(derived)) && (!row.show || row.show(derived))">
+                <div
+                  class="result-row"
+                  :class="{ grouped: !!(row.group ?? group.group), highlight: active === r }"
+                  :style="(row.group ?? group.group) && `--group-color: ${config.groups[row.group ?? group.group]}`"
+                >
+                  <dt>
+                    <span x-katex="row.label"></span>
+                    <template x-if="row.tooltip">
+                      <span>
+                        <button type="button" class="tooltip-icon" :aria-describedby="tooltipId('g' + g, 'r' + r)">
+                          i
+                        </button>
+                        <span
+                          class="tooltip"
+                          role="tooltip"
+                          :id="tooltipId('g' + g, 'r' + r)"
+                          x-katex="row.tooltip"
+                        ></span>
+                      </span>
+                    </template>
+                  </dt>
+                  <template x-if="!row.values">
+                    <dd x-katex="row.value(derived)"></dd>
+                  </template>
+                  <template x-for="(v, c) in (row.values || [])" :key="c">
+                    <dd
+                      :class="c !== column && 'other-column'"
+                      :style="config.columns && `--group-color: ${config.groups[config.columns[c]]}`"
+                      x-katex="v(derived)"
+                    ></dd>
+                  </template>
+                </div>
+              </template>
+            </template>
+          </dl>
+        </div>
+      </template>
     </template>
-  </template>
-</body>
+  </body>
 </html>

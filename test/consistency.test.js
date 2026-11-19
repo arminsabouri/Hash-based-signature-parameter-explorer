@@ -83,7 +83,7 @@ test("the PORS+FP tab matches SHRIMPS's compact instance", () => {
 
 test('Lamport sizes follow from the message and hash lengths', () => {
   const d = derive(lamport, { n: 256, N: 256, seedBased: true });
-  assert.equal(bytes(d.sizes.sig), 256 * 256 / 8, 'one N-bit value per message bit');
+  assert.equal(bytes(d.sizes.sig), (256 * 256) / 8, 'one N-bit value per message bit');
   assert.equal(d.sizes.pk, 2 * 256 * 256 + 256, 'two per bit, plus P');
 });
 

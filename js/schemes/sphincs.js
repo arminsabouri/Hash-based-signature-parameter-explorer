@@ -4,8 +4,14 @@ import * as messageHash from '../primitives/message-hash.js';
 import * as wots from '../primitives/wots.js';
 import { approx, bytes, num } from '../scheme.js';
 import {
-  blockSpace, hashCalls, hashCallsNote, messageCompressionsTooltip, messageHashNote,
-  sigPart, signatureBudget, withMidstate,
+  blockSpace,
+  hashCalls,
+  hashCallsNote,
+  messageCompressionsTooltip,
+  messageHashNote,
+  sigPart,
+  signatureBudget,
+  withMidstate,
 } from '../common-results.js';
 import { drawForest, drawHypertree, svg } from '../draw.js';
 import { axisSpans, hashCallCount, tradeoffGroup } from '../tradeoff.js';
@@ -32,15 +38,17 @@ const digestBits = ({ k, a, hp, d }) =>
 // The tradeoff diagram. One series, since a SPHINCS+ signature has only the
 // one shape. The axis endpoints are pinned; `test/tradeoff.test.js` checks
 // them against a fresh walk of the parameter corners.
-const SERIES = [{
-  metrics: (d) => ({
-    blockSpace: (d.sizes.sig + d.sizes.pk) / 8,
-    signCalls: hashCallCount(d.calls.sign),
-    verifyCalls: hashCallCount(d.calls.verify),
-    keygenCalls: hashCallCount(d.calls.keygen),
-    budget: d.leaves,
-  }),
-}];
+const SERIES = [
+  {
+    metrics: (d) => ({
+      blockSpace: (d.sizes.sig + d.sizes.pk) / 8,
+      signCalls: hashCallCount(d.calls.sign),
+      verifyCalls: hashCallCount(d.calls.verify),
+      keygenCalls: hashCallCount(d.calls.keygen),
+      budget: d.leaves,
+    }),
+  },
+];
 
 // SPHINCS+ has no counter search, so no knob is held when the endpoints are
 // worked out.
@@ -65,15 +73,29 @@ const scheme = {
   parameters: [
     { ...pick(wotsParams, ['n'])[0], group: undefined },
     {
-      key: 'hp', type: 'range', min: 1, max: 20, step: 1, default: 9, group: HT,
+      key: 'hp',
+      type: 'range',
+      min: 1,
+      max: 20,
+      step: 1,
+      default: 9,
+      group: HT,
       ticks: [4, 8, 16],
-      label: '\\(h\'\\) (height of each XMSS tree)',
-      tooltip: 'Each tree has \\(2^{h\'}\\) OTS leaves. Key generation builds the top-layer tree, signing builds the \\(d\\) trees on the path to the selected leaf, and each layer adds \\(h\'\\) nodes to the signature.',
+      label: "\\(h'\\) (height of each XMSS tree)",
+      tooltip:
+        "Each tree has \\(2^{h'}\\) OTS leaves. Key generation builds the top-layer tree, signing builds the \\(d\\) trees on the path to the selected leaf, and each layer adds \\(h'\\) nodes to the signature.",
     },
     {
-      key: 'd', type: 'range', min: 1, max: 32, step: 1, default: 7, group: HT,
+      key: 'd',
+      type: 'range',
+      min: 1,
+      max: 32,
+      step: 1,
+      default: 7,
+      group: HT,
       label: '\\(d\\) (number of layers)',
-      tooltip: 'The hypertree has total height \\(h = d \\cdot h\'\\) and \\(2^h\\) bottom-layer leaves, one FORS key pair each. Each layer adds one OTS signature and one authentication path to the signature.',
+      tooltip:
+        "The hypertree has total height \\(h = d \\cdot h'\\) and \\(2^h\\) bottom-layer leaves, one FORS key pair each. Each layer adds one OTS signature and one authentication path to the signature.",
     },
     ...pick(forsParams, ['k', 'a']),
     ...pick(wotsParams, ['b']),
@@ -107,19 +129,26 @@ const scheme = {
       sign: {
         prf: f.sign.prf + d * (tree.keygen.prf + ots.sign.prf),
         th: f.sign.th + d * (tree.keygen.th + ots.sign.th),
-        compressions: msg.sign.compressions + f.sign.compressions
-          + d * (tree.keygen.compressions + ots.sign.compressions),
+        compressions:
+          msg.sign.compressions + f.sign.compressions + d * (tree.keygen.compressions + ots.sign.compressions),
       },
       verify: {
         th: f.verify.th + d * (ots.verify.th + tree.verify.th),
-        compressions: msg.verify.compressions + f.verify.compressions
-          + d * (ots.verify.compressions + tree.verify.compressions),
+        compressions:
+          msg.verify.compressions + f.verify.compressions + d * (ots.verify.compressions + tree.verify.compressions),
       },
     };
 
     return {
-      h, k, leaves: 2 ** h, t: f.t, l: ots.len, w: ots.w,
-      sizes, calls: ops, ...withMidstate(ops),
+      h,
+      k,
+      leaves: 2 ** h,
+      t: f.t,
+      l: ots.len,
+      w: ots.w,
+      sizes,
+      calls: ops,
+      ...withMidstate(ops),
     };
   },
 
@@ -129,16 +158,14 @@ const scheme = {
       heading: 'Hypertree',
       group: HT,
       rows: [
-        { label: 'Total height (\\(h = d \\cdot h\'\\))', value: (d) => num(d.h) },
+        { label: "Total height (\\(h = d \\cdot h'\\))", value: (d) => num(d.h) },
         { label: 'Bottom-layer leaves (\\(2^h\\))', value: (d) => approx(d.leaves) },
       ],
     },
     {
       heading: 'FORS',
       group: FORS,
-      rows: [
-        { label: 'Leaves per tree (\\(2^a\\))', value: (d) => approx(d.t) },
-      ],
+      rows: [{ label: 'Leaves per tree (\\(2^a\\))', value: (d) => approx(d.t) }],
     },
     {
       rows: [
@@ -148,7 +175,8 @@ const scheme = {
     },
     {
       heading: 'Signature',
-      tooltip: 'The tuple \\((R, \\sigma_{\\mathrm{FORS}}, \\sigma_{\\mathrm{HT}})\\). The leaf index is derived from the digest, so it is not carried in the signature.',
+      tooltip:
+        'The tuple \\((R, \\sigma_{\\mathrm{FORS}}, \\sigma_{\\mathrm{HT}})\\). The leaf index is derived from the digest, so it is not carried in the signature.',
       bar: true,
       rows: [
         sigPart('Randomness \\(R\\)', 'R'),
@@ -188,7 +216,8 @@ const scheme = {
       {
         label: 'FORS key pairs (\\(2^h\\))',
         group: HT,
-        tooltip: 'The message digest selects a bottom-layer leaf, and that leaf\'s FORS key pair signs the digest. The signer keeps no state, so two messages can select the same FORS key pair.',
+        tooltip:
+          "The message digest selects a bottom-layer leaf, and that leaf's FORS key pair signs the digest. The signer keeps no state, so two messages can select the same FORS key pair.",
         value: (d) => approx(d.leaves),
       },
     ),
@@ -204,7 +233,8 @@ function sphincsSvg(hp, d, k, a) {
   const W = 560;
   const g = svg();
   const leaf = drawHypertree(g, { hp, d, left: 90, right: W - 130, bx: W - 112, top: 30, otsLabel: 'WOTS' });
-  const left = 40, right = W - 120;
+  const left = 40,
+    right = W - 120;
   const pkX = (left + right) / 2;
   const busY = leaf.y + 62;
   const top = leaf.y + 104;

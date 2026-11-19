@@ -1,9 +1,7 @@
 import * as merkleTree from '../primitives/merkle-tree.js';
 import * as wotsC from '../primitives/wots-c.js';
 import { bytes } from '../scheme.js';
-import {
-  OTS, TREE, blockSpace, otsSearch, treeBudget, treeCosts, treeGroups, treeKeys,
-} from '../common-results.js';
+import { OTS, TREE, blockSpace, otsSearch, treeBudget, treeCosts, treeGroups, treeKeys } from '../common-results.js';
 import { bracket, drawLeafChains, svg } from '../draw.js';
 import { deriveSingleTree, singleTreeHashTooltip, singleTreeSignature } from './xmss.js';
 
@@ -19,9 +17,16 @@ export default {
 
   parameters: [
     {
-      key: 'depth', type: 'range', min: 1, max: 255, step: 1, default: 255, group: TREE,
+      key: 'depth',
+      type: 'range',
+      min: 1,
+      max: 255,
+      step: 1,
+      default: 255,
+      group: TREE,
       label: 'Depth',
-      tooltip: 'Distance from the root to the deepest leaf, encoded in one byte, up to 255. UXMSS places one leaf at each depth from 1 to \\(\\mathrm{depth}\\), plus a second leaf at the deepest level, so signatures grow by one node each. Leaf indexes are encoded in 64 bits.',
+      tooltip:
+        'Distance from the root to the deepest leaf, encoded in one byte, up to 255. UXMSS places one leaf at each depth from 1 to \\(\\mathrm{depth}\\), plus a second leaf at the deepest level, so signatures grow by one node each. Leaf indexes are encoded in 64 bits.',
     },
     ...wotsC.parameters(OTS),
   ],
@@ -40,10 +45,14 @@ export default {
   results: [
     treeKeys('Every node of the tree, kept by a signer that avoids rebuilding it on each signature.'),
     {
-      ...singleTreeSignature('The tuple \\((i, R, \\sigma_{\\mathrm{OTS}}, \\mathrm{AuthPath}_i)\\) for a leaf at the full depth, which has the longest authentication path. Shallower leaves have one \\(n\\)-bit node less per level; the visualization gives the size for each signature.'),
+      ...singleTreeSignature(
+        'The tuple \\((i, R, \\sigma_{\\mathrm{OTS}}, \\mathrm{AuthPath}_i)\\) for a leaf at the full depth, which has the longest authentication path. Shallower leaves have one \\(n\\)-bit node less per level; the visualization gives the size for each signature.',
+      ),
       heading: 'Signature (deepest leaf)',
     },
-    otsSearch('The WOTS+C counter search on the message digest. WC search is the number of trials that suffices except with probability \\(2^{-30}\\).'),
+    otsSearch(
+      'The WOTS+C counter search on the message digest. WC search is the number of trials that suffices except with probability \\(2^{-30}\\).',
+    ),
     ...treeCosts(`${singleTreeHashTooltip} Verification is for the deepest leaf.`, 'tree'),
     treeBudget(
       'One per leaf, \\(\\mathrm{depth} + 1\\). Reusing a leaf for a second message breaks the security of its WOTS+C key.',
@@ -61,7 +70,11 @@ const W = 560;
 // to depth - 1 are elided when depth > 7.
 function unbalancedSvg(depth, l, w, sigAt) {
   const g = svg();
-  const dx = 26, dy = 34, rootX = 290, top = 30, size = 14;
+  const dx = 26,
+    dy = 34,
+    rootX = 290,
+    top = 30,
+    size = 14;
   const elided = depth > 7;
   // Rows of the spine: depth values drawn, with null for the elided gap.
   const rows = elided ? [0, 1, 2, 3, 4, null, depth - 1] : [...Array(depth).keys()];
@@ -71,7 +84,8 @@ function unbalancedSvg(depth, l, w, sigAt) {
 
   g.text(rootX, top - 14, 'Public key (root)');
   rows.forEach((k, r) => {
-    const x = X(r), y = Y(r);
+    const x = X(r),
+      y = Y(r);
     if (k === null) {
       g.text(x, y + 4, '⋮', 'middle');
       g.text(x + dx + size, y + dy / 2 + 4, `signatures 6 to ${depth - 1}`, 'start', 'label ots-label');
@@ -93,7 +107,8 @@ function unbalancedSvg(depth, l, w, sigAt) {
   for (const r of rows.keys()) if (rows[r] !== null) g.circle(X(r), Y(r), 7, 'tree-node');
 
   // Deepest left leaf.
-  const leafX = X(rows.length), leafY = Y(rows.length);
+  const leafX = X(rows.length),
+    leafY = Y(rows.length);
   g.rect(leafX - size / 2, leafY - size / 2, size, size, 'ots-node');
 
   bracket(g, 40, top, leafY, [`depth = ${depth}`]);

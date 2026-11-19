@@ -4,8 +4,16 @@ import { chainsOf } from '../primitives/wots-c.js';
 import { digitSumDistribution, digits, lengths } from '../primitives/wots.js';
 import { approx, bytes, num } from '../scheme.js';
 import {
-  blockSpace, compressionsTooltip, counterExhaustion, hashCalls, hashCallsNote, oneTime, signatureBudget,
-  successProbability, wcSearch, withMidstate,
+  blockSpace,
+  compressionsTooltip,
+  counterExhaustion,
+  hashCalls,
+  hashCallsNote,
+  oneTime,
+  signatureBudget,
+  successProbability,
+  wcSearch,
+  withMidstate,
 } from '../common-results.js';
 import { chainCells } from '../draw.js';
 
@@ -22,15 +30,24 @@ export default {
   parameters: [
     ...plainWots.parameters(),
     {
-      key: 'plusC', type: 'checkbox', default: false,
+      key: 'plusC',
+      type: 'checkbox',
+      default: false,
       label: 'WOTS+C',
-      tooltip: 'The signer grinds a counter until the digest digits sum to \\(S_{w,n}\\), which replaces the checksum chains. The signature carries the counter instead.',
+      tooltip:
+        'The signer grinds a counter until the digest digits sum to \\(S_{w,n}\\), which replaces the checksum chains. The signature carries the counter instead.',
     },
-    ...wotsC.parameters().filter((p) => ['z', 'S', 'r'].includes(p.key)).map((p) => ({ ...p, show: (s) => s.plusC })),
+    ...wotsC
+      .parameters()
+      .filter((p) => ['z', 'S', 'r'].includes(p.key))
+      .map((p) => ({ ...p, show: (s) => s.plusC })),
     {
-      key: 'compressed', type: 'checkbox', default: true,
+      key: 'compressed',
+      type: 'checkbox',
+      default: true,
       label: 'Public key compression',
-      tooltip: 'The chain ends are hashed into one \\(n\\)-bit public key. The verifier recomputes every chain end from the signature, so the signature size is unchanged.',
+      tooltip:
+        'The chain ends are hashed into one \\(n\\)-bit public key. The verifier recomputes every chain end from the signature, so the signature size is unchanged.',
     },
   ],
 
@@ -43,7 +60,8 @@ export default {
     {
       heading: 'Chains',
       show: plain,
-      tooltip: '\\(\\mathrm{len}_1 = \\lceil n / \\log_2 w \\rceil\\) chains sign the message and \\(\\mathrm{len}_2\\) chains sign the checksum, whose maximum is \\(\\mathrm{len}_1 (w-1)\\).',
+      tooltip:
+        '\\(\\mathrm{len}_1 = \\lceil n / \\log_2 w \\rceil\\) chains sign the message and \\(\\mathrm{len}_2\\) chains sign the checksum, whose maximum is \\(\\mathrm{len}_1 (w-1)\\).',
       rows: [
         { label: 'Message chains (\\(\\mathrm{len}_1\\))', value: (d) => num(d.len1) },
         { label: 'Checksum chains (\\(\\mathrm{len}_2\\))', value: (d) => num(d.len2) },
@@ -53,7 +71,8 @@ export default {
     {
       heading: 'Chains',
       show: plusC,
-      tooltip: '\\(\\mathrm{len}_1 = \\lceil n / \\log_2 w \\rceil\\) digest digits, of which the last \\(z\\) are zero. Only \\(l = \\mathrm{len}_1 - z\\) chains are signed, and there are no checksum chains.',
+      tooltip:
+        '\\(\\mathrm{len}_1 = \\lceil n / \\log_2 w \\rceil\\) digest digits, of which the last \\(z\\) are zero. Only \\(l = \\mathrm{len}_1 - z\\) chains are signed, and there are no checksum chains.',
       rows: [
         { label: 'Digest digits (\\(\\mathrm{len}_1\\))', value: (d) => num(d.len1) },
         { label: 'Signed chains (\\(l\\))', value: (d) => num(d.l) },
@@ -69,11 +88,14 @@ export default {
     {
       heading: 'Search',
       show: plusC,
-      tooltip: 'Each trial hashes \\(m \\,\\|\\, \\mathrm{count}\\) once and succeeds with probability \\(p_\\nu = \\nu / w^{\\mathrm{len}_1}\\), where \\(\\nu\\) counts the digit tuples summing to \\(S_{w,n}\\). WC search is the number of trials that suffices except with probability \\(2^{-30}\\).',
+      tooltip:
+        'Each trial hashes \\(m \\,\\|\\, \\mathrm{count}\\) once and succeeds with probability \\(p_\\nu = \\nu / w^{\\mathrm{len}_1}\\), where \\(\\nu\\) counts the digit tuples summing to \\(S_{w,n}\\). WC search is the number of trials that suffices except with probability \\(2^{-30}\\).',
       rows: [
         successProbability,
         wcSearch,
-        counterExhaustion('Probability that none of the \\(2^r\\) counter values meets the conditions, \\((1 - p_\\nu)^{2^r}\\).'),
+        counterExhaustion(
+          'Probability that none of the \\(2^r\\) counter values meets the conditions, \\((1 - p_\\nu)^{2^r}\\).',
+        ),
       ],
     },
     {
@@ -110,7 +132,11 @@ export default {
       ],
     },
     */
-    signatureBudget(oneTime('Two signatures on different messages reveal, in each chain, the lower of the two positions. Any message (for WOTS+C, any digest) whose digits are all at or above those positions can then be signed.')),
+    signatureBudget(
+      oneTime(
+        'Two signatures on different messages reveal, in each chain, the lower of the two positions. Any message (for WOTS+C, any digest) whose digits are all at or above those positions can then be signed.',
+      ),
+    ),
     blockSpace,
   ],
 };
@@ -188,12 +214,18 @@ export function wotsCChains() {
       this.$watch('state', () => this.resample());
     },
 
-    get w() { return 2 ** this.state.b; },
-    get l() { return chainsOf(this.state); },
+    get w() {
+      return 2 ** this.state.b;
+    },
+    get l() {
+      return chainsOf(this.state);
+    },
 
     // Sample l digits in [0, w-1] summing to S, uniformly among such tuples.
     resample() {
-      const w = this.w, l = this.l, S = Math.min(this.state.S, l * (w - 1));
+      const w = this.w,
+        l = this.l,
+        S = Math.min(this.state.S, l * (w - 1));
       const tables = [[1]];
       for (let k = 1; k <= l; k++) tables.push(digitSumDistribution(w, k, this.state.b));
       const out = [];

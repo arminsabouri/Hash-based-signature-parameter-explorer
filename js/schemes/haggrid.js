@@ -24,49 +24,97 @@ const haggrid = {
 
   parameters: [
     {
-      key: 'n', type: 'range', min: 8, max: 256, step: 8, default: 128, group: LEAF,
+      key: 'n',
+      type: 'range',
+      min: 8,
+      max: 256,
+      step: 8,
+      default: 128,
+      group: LEAF,
       ticks: [32, 64, 128, 256],
       label: '\\(n\\) (hash output bits)',
       tooltip: 'Size of each hash in bits, which sets how many bytes a signature takes.',
     },
     {
-      key: 'levels', type: 'range', min: 1, max: 4, step: 1, default: 3, group: LEAF,
+      key: 'levels',
+      type: 'range',
+      min: 1,
+      max: 4,
+      step: 1,
+      default: 3,
+      group: LEAF,
       label: 'Levels',
-      tooltip: 'Levels of units above the bottom group, all with the units, chain length and distance sum below. The top level\'s chain ends hash into the public key.',
+      tooltip:
+        "Levels of units above the bottom group, all with the units, chain length and distance sum below. The top level's chain ends hash into the public key.",
     },
     {
-      key: 'u', type: 'range', min: 2, step: 1, default: 4, group: LEAF,
+      key: 'u',
+      type: 'range',
+      min: 2,
+      step: 1,
+      default: 4,
+      group: LEAF,
       max: (s) => Math.min(8, hg.maxCount(s.l) + 1),
       label: 'Units',
       tooltip: 'Units at each level. The signature opens one and sends one node on the chain of each of the others.',
     },
     {
-      key: 'l', type: 'range', min: 2, max: 16, step: 1, default: 16, group: LEAF,
+      key: 'l',
+      type: 'range',
+      min: 2,
+      max: 16,
+      step: 1,
+      default: 16,
+      group: LEAF,
       label: 'Chain length',
-      tooltip: 'Values on the chain of each unit, its end included. The verifier walks the opened unit\'s chain from its start.',
+      tooltip:
+        "Values on the chain of each unit, its end included. The verifier walks the opened unit's chain from its start.",
     },
     {
-      key: 'h', type: 'range', min: 0, step: 1, default: 15, group: LEAF,
+      key: 'h',
+      type: 'range',
+      min: 0,
+      step: 1,
+      default: 15,
+      group: LEAF,
       max: (s) => (s.u - 1) * (s.l - 1),
       label: 'Distance sum over hidden units',
-      tooltip: 'At each level, the distances from the nodes of the hidden units to their chain ends sum to this. The verifier walks them.',
+      tooltip:
+        'At each level, the distances from the nodes of the hidden units to their chain ends sum to this. The verifier walks them.',
     },
     {
-      key: 'c', type: 'range', min: 1, step: 1, default: 4, group: BOTTOM,
+      key: 'c',
+      type: 'range',
+      min: 1,
+      step: 1,
+      default: 4,
+      group: BOTTOM,
       max: (s) => Math.min(6, hg.maxCount(s.bw)),
       label: 'Chains',
       tooltip: 'Chains in each bottom group. The opened bottom group sends one node on each.',
     },
     {
-      key: 'bw', type: 'range', min: 2, max: 16, step: 1, default: 16, group: BOTTOM,
+      key: 'bw',
+      type: 'range',
+      min: 2,
+      max: 16,
+      step: 1,
+      default: 16,
+      group: BOTTOM,
       label: 'Chain length',
       tooltip: 'Values on each chain of a bottom group, its end included.',
     },
     {
-      key: 'bs', type: 'range', min: 0, step: 1, default: 20, group: BOTTOM,
+      key: 'bs',
+      type: 'range',
+      min: 0,
+      step: 1,
+      default: 20,
+      group: BOTTOM,
       max: (s) => s.c * (s.bw - 1),
       label: 'Distance sum',
-      tooltip: 'The distances from the nodes of the opened bottom group to their chain ends sum to this. The verifier walks them.',
+      tooltip:
+        'The distances from the nodes of the opened bottom group to their chain ends sum to this. The verifier walks them.',
     },
     qParameter,
   ],
@@ -79,9 +127,12 @@ const haggrid = {
   },
 
   results: keyResults({
-    keygenTooltip: 'Every chain to its end, one hash call per unit and per bottom group on the chain ends under it, and one on the top level\'s chain ends for the public key.',
-    signTooltip: 'Every chain from its start up to the node the signature sends. A hidden unit\'s chain starts from the ends of everything under it, so the signer builds that unit in full. The fixed sums make this the same for every message.',
-    verifyTooltip: 'The walks from the sent nodes to their chain ends, the opened unit\'s chain from its start at every level, and one hash call per level on chain ends, plus one for the bottom group.',
+    keygenTooltip:
+      "Every chain to its end, one hash call per unit and per bottom group on the chain ends under it, and one on the top level's chain ends for the public key.",
+    signTooltip:
+      "Every chain from its start up to the node the signature sends. A hidden unit's chain starts from the ends of everything under it, so the signer builds that unit in full. The fixed sums make this the same for every message.",
+    verifyTooltip:
+      "The walks from the sent nodes to their chain ends, the opened unit's chain from its start at every level, and one hash call per level on chain ends, plus one for the bottom group.",
   }),
 };
 
@@ -106,7 +157,8 @@ function leafSvg(leaf, sample) {
   const W = 560;
   const g = svg();
   const { height, gap } = CHAIN_CELL;
-  const cx = W / 2, spacing = 26;
+  const cx = W / 2,
+    spacing = 26;
   let anchor = { x: cx, y: 35 };
   let y = 76;
 

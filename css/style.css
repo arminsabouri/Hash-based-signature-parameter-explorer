@@ -19,7 +19,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme='light']) {
     color-scheme: dark;
     --background-color: var(--c-001219);
     --color: var(--c-e9d8a6);
@@ -28,7 +28,7 @@
   }
 }
 
-:root[data-theme="dark"] {
+:root[data-theme='dark'] {
   color-scheme: dark;
   --background-color: var(--c-001219);
   --color: var(--c-e9d8a6);
@@ -36,7 +36,11 @@
   --border-color: var(--c-0a9396);
 }
 
-*, *::before, *::after { box-sizing: border-box; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -52,17 +56,29 @@ main {
   padding: 1rem;
 }
 
-a { color: var(--link-color); }
+a {
+  color: var(--link-color);
+}
 
-header { text-align: center; }
+header {
+  text-align: center;
+}
 
-h1 { margin: 1.5rem 0 1rem; }
+h1 {
+  margin: 1.5rem 0 1rem;
+}
 
 /* ?presentation swaps the title and the intro. The attribute is set in the head
    before paint, so only one of each pair is ever drawn. */
-.presentation-only { display: none; }
-:root[data-variant="presentation"] .presentation-only { display: revert; }
-:root[data-variant="presentation"] .default-only { display: none; }
+.presentation-only {
+  display: none;
+}
+:root[data-variant='presentation'] .presentation-only {
+  display: revert;
+}
+:root[data-variant='presentation'] .default-only {
+  display: none;
+}
 
 .context {
   max-width: 42rem;
@@ -80,11 +96,19 @@ h1 { margin: 1.5rem 0 1rem; }
 }
 
 /* Scheme sections */
-.scheme { margin-top: 3rem; }
-.scheme-intro { max-width: 42rem; }
-.scheme-intro + .spec-link { margin: -0.5rem 0 1rem; }
+.scheme {
+  margin-top: 3rem;
+}
+.scheme-intro {
+  max-width: 42rem;
+}
+.scheme-intro + .spec-link {
+  margin: -0.5rem 0 1rem;
+}
 
-main:has(.scheme) { max-width: 80rem; }
+main:has(.scheme) {
+  max-width: 80rem;
+}
 
 .explorer {
   display: grid;
@@ -93,14 +117,19 @@ main:has(.scheme) { max-width: 80rem; }
   align-items: start;
 }
 
-.parameters, .visualization, .results {
+.parameters,
+.visualization,
+.results {
   border: 1px solid var(--border-color);
   border-radius: 6px;
   padding: 1rem;
   min-width: 0;
 }
 
-.explorer h3 { margin-top: 0; font-size: 1rem; }
+.explorer h3 {
+  margin-top: 0;
+  font-size: 1rem;
+}
 /* Sits on the Parameters heading, and only while something is off its default. */
 .reset {
   float: right;
@@ -114,12 +143,28 @@ main:has(.scheme) { max-width: 80rem; }
   cursor: pointer;
   opacity: 0.8;
 }
-.reset:hover, .reset:focus-visible { opacity: 1; border-color: var(--color); }
-.explorer h4 { margin: 1rem 0 0.25rem; font-size: 0.85rem; }
+.reset:hover,
+.reset:focus-visible {
+  opacity: 1;
+  border-color: var(--color);
+}
+.explorer h4 {
+  margin: 1rem 0 0.25rem;
+  font-size: 0.85rem;
+}
 
-.parameters label { display: block; margin-bottom: 1rem; }
-.parameters label > span { display: block; font-size: 0.9rem; }
-.parameters input[type="range"] { width: 100%; accent-color: var(--c-0a9396); }
+.parameters label {
+  display: block;
+  margin-bottom: 1rem;
+}
+.parameters label > span {
+  display: block;
+  font-size: 0.9rem;
+}
+.parameters input[type='range'] {
+  width: 100%;
+  accent-color: var(--c-0a9396);
+}
 .parameters select {
   margin-top: 0.25rem;
   font: inherit;
@@ -129,8 +174,15 @@ main:has(.scheme) { max-width: 80rem; }
   border-radius: 3px;
   padding: 0.15rem 0.3rem;
 }
-.parameters .toggle { display: flex; gap: 0.5rem; align-items: flex-start; }
-.parameters .toggle input { accent-color: var(--c-0a9396); margin-top: 0.3rem; }
+.parameters .toggle {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+.parameters .toggle input {
+  accent-color: var(--c-0a9396);
+  margin-top: 0.3rem;
+}
 
 .results dl {
   display: grid;
@@ -139,10 +191,18 @@ main:has(.scheme) { max-width: 80rem; }
   margin: 0;
   font-size: 0.9rem;
 }
-.results dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.results dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
 
-.hint { font-size: 0.8rem; }
-.results > .hint { margin: 0 0 0.75rem; }
+.hint {
+  font-size: 0.8rem;
+}
+.results > .hint {
+  margin: 0 0 0.75rem;
+}
 
 /* Lamport grid */
 .lamport-grid {
@@ -151,7 +211,8 @@ main:has(.scheme) { max-width: 80rem; }
   overflow-x: auto;
   padding-bottom: 0.5rem;
 }
-.lamport-col, .lamport-col-inner {
+.lamport-col,
+.lamport-col-inner {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -167,30 +228,66 @@ main:has(.scheme) { max-width: 80rem; }
   font-family: ui-monospace, monospace;
   font-size: 0.85rem;
 }
-.cell.label { width: auto; padding-right: 0.25rem; justify-content: flex-end; }
+.cell.label {
+  width: auto;
+  padding-right: 0.25rem;
+  justify-content: flex-end;
+}
 .cell.bit {
   border: 1px solid var(--border-color);
   background: transparent;
   color: var(--color);
   cursor: pointer;
 }
-.cell.sk, .cell.pk { border: 1px solid var(--border-color); }
-.cell.sk.revealed { background: var(--c-ee9b00); border-color: var(--c-ee9b00); }
-.cell.pk.checked { outline: 2px solid var(--c-ee9b00); outline-offset: 1px; }
-.cell.arrow { height: 1.25rem; }
-.lamport-col.ellipsis { justify-content: center; align-self: stretch; }
-.ellipsis-cell { width: 1.5rem; }
-.col-index { font-size: 0.7rem; font-family: ui-monospace, monospace; }
+.cell.sk,
+.cell.pk {
+  border: 1px solid var(--border-color);
+}
+.cell.sk.revealed {
+  background: var(--c-ee9b00);
+  border-color: var(--c-ee9b00);
+}
+.cell.pk.checked {
+  outline: 2px solid var(--c-ee9b00);
+  outline-offset: 1px;
+}
+.cell.arrow {
+  height: 1.25rem;
+}
+.lamport-col.ellipsis {
+  justify-content: center;
+  align-self: stretch;
+}
+.ellipsis-cell {
+  width: 1.5rem;
+}
+.col-index {
+  font-size: 0.7rem;
+  font-family: ui-monospace, monospace;
+}
 
 /* Narrow screens */
-h1 { font-size: clamp(1.5rem, 5vw, 2.25rem); overflow-wrap: anywhere; }
-.results dl { grid-template-columns: minmax(0, 1fr) auto; }
-.context, .scheme-intro { overflow-wrap: anywhere; }
+h1 {
+  font-size: clamp(1.5rem, 5vw, 2.25rem);
+  overflow-wrap: anywhere;
+}
+.results dl {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.context,
+.scheme-intro {
+  overflow-wrap: anywhere;
+}
 
-.cell .katex, .col-index .katex { font-size: 1em; }
+.cell .katex,
+.col-index .katex {
+  font-size: 1em;
+}
 
 /* Tooltips */
-.parameters label { position: relative; }
+.parameters label {
+  position: relative;
+}
 .tooltip-icon {
   width: 1.1rem;
   height: 1.1rem;
@@ -200,7 +297,9 @@ h1 { font-size: clamp(1.5rem, 5vw, 2.25rem); overflow-wrap: anywhere; }
   border-radius: 50%;
   background: transparent;
   color: var(--color);
-  font: italic 0.7rem/1 Georgia, serif;
+  font:
+    italic 0.7rem/1 Georgia,
+    serif;
   cursor: help;
   vertical-align: middle;
 }
@@ -219,8 +318,12 @@ h1 { font-size: clamp(1.5rem, 5vw, 2.25rem); overflow-wrap: anywhere; }
   font-size: 0.8rem;
   line-height: 1.4;
 }
-.explorer :is(label, dt, h4):has(.tooltip-icon:hover, .tooltip-icon:focus) .tooltip { display: block; }
-.results { position: relative; }
+.explorer :is(label, dt, h4):has(.tooltip-icon:hover, .tooltip-icon:focus) .tooltip {
+  display: block;
+}
+.results {
+  position: relative;
+}
 .results .tooltip {
   top: auto;
   left: 0.75rem;
@@ -234,8 +337,12 @@ h1 { font-size: clamp(1.5rem, 5vw, 2.25rem); overflow-wrap: anywhere; }
   flex-direction: column;
   gap: 0.35rem;
 }
-.key-brackets .spacer { height: 2rem; }
-.key-brackets .spacer.arrow { height: 1.25rem; }
+.key-brackets .spacer {
+  height: 2rem;
+}
+.key-brackets .spacer.arrow {
+  height: 1.25rem;
+}
 .key-bracket {
   height: 4.35rem;
   display: flex;
@@ -247,7 +354,7 @@ h1 { font-size: clamp(1.5rem, 5vw, 2.25rem); overflow-wrap: anywhere; }
   line-height: 1.2;
 }
 .key-bracket::after {
-  content: "";
+  content: '';
   width: 0.4rem;
   align-self: stretch;
   border: 2px solid var(--border-color);
@@ -255,7 +362,9 @@ h1 { font-size: clamp(1.5rem, 5vw, 2.25rem); overflow-wrap: anywhere; }
   border-radius: 3px 0 0 3px;
 }
 
-.results dl { display: block; }
+.results dl {
+  display: block;
+}
 .result-row {
   display: flex;
   flex-wrap: wrap;
@@ -263,9 +372,17 @@ h1 { font-size: clamp(1.5rem, 5vw, 2.25rem); overflow-wrap: anywhere; }
   column-gap: 0.75rem;
   padding: 0.1rem 0;
 }
-.result-row dt { flex: 1 1 8rem; }
-.result-row dd { margin-left: auto; white-space: nowrap; }
-.explorer .tooltip-icon + .tooltip, .explorer span > .tooltip { font-weight: normal; }
+.result-row dt {
+  flex: 1 1 8rem;
+}
+.result-row dd {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.explorer .tooltip-icon + .tooltip,
+.explorer span > .tooltip {
+  font-weight: normal;
+}
 
 /* Scheme tabs */
 .scheme-tabs {
@@ -284,14 +401,18 @@ h1 { font-size: clamp(1.5rem, 5vw, 2.25rem); overflow-wrap: anywhere; }
   font: inherit;
   cursor: pointer;
 }
-.scheme-tabs button[aria-selected="true"] {
+.scheme-tabs button[aria-selected='true'] {
   border-color: var(--border-color);
   background: var(--background-color);
   margin-bottom: -1px;
   font-weight: 600;
 }
-.scheme-tabs + .scheme { margin-top: 1.5rem; }
-.scheme-tabs ~ .scheme { margin-top: 1.5rem; }
+.scheme-tabs + .scheme {
+  margin-top: 1.5rem;
+}
+.scheme-tabs ~ .scheme {
+  margin-top: 1.5rem;
+}
 
 /* The building blocks, a second row under the top-level tabs. */
 .scheme-tabs.sub-tabs {
@@ -305,22 +426,60 @@ h1 { font-size: clamp(1.5rem, 5vw, 2.25rem); overflow-wrap: anywhere; }
   border-radius: 4px 4px 0 0;
   opacity: 0.7;
 }
-.sub-tabs button[aria-selected="true"] { opacity: 1; }
+.sub-tabs button[aria-selected='true'] {
+  opacity: 1;
+}
 
 /* The HG-WOTS family, set apart from the other building blocks. */
-.sub-tabs button.hg { background: var(--c-ae2012); border-color: var(--c-ae2012); color: var(--c-e9d8a6); }
-.sub-tabs button.hg[aria-selected="true"] { background: var(--c-9b2226); border-color: var(--c-9b2226); }
-.sub-tabs button:not(.hg) + button.hg { margin-left: 0.75rem; }
+.sub-tabs button.hg {
+  background: var(--c-ae2012);
+  border-color: var(--c-ae2012);
+  color: var(--c-e9d8a6);
+}
+.sub-tabs button.hg[aria-selected='true'] {
+  background: var(--c-9b2226);
+  border-color: var(--c-9b2226);
+}
+.sub-tabs button:not(.hg) + button.hg {
+  margin-left: 0.75rem;
+}
 
 /* WOTS chains */
-.wots-chains { display: flex; flex-direction: column; gap: 0.5rem; }
-.wots-row, .wots-row-inner { display: flex; align-items: center; gap: 0.5rem; }
-.wots-row-inner { flex: 1; min-width: 0; }
-.wots-row-inner > .wots-index, .wots-row-inner > .wots-digit { flex-shrink: 0; }
-.wots-row { min-height: 1.6rem; }
-.wots-header { padding-left: 10.85rem; min-height: 0; }
-.wots-header .wots-index, .wots-header .wots-digit { display: none; }
-.wots-index { width: 3.5rem; text-align: right; font-size: 0.8rem; }
+.wots-chains {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.wots-row,
+.wots-row-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.wots-row-inner {
+  flex: 1;
+  min-width: 0;
+}
+.wots-row-inner > .wots-index,
+.wots-row-inner > .wots-digit {
+  flex-shrink: 0;
+}
+.wots-row {
+  min-height: 1.6rem;
+}
+.wots-header {
+  padding-left: 10.85rem;
+  min-height: 0;
+}
+.wots-header .wots-index,
+.wots-header .wots-digit {
+  display: none;
+}
+.wots-index {
+  width: 3.5rem;
+  text-align: right;
+  font-size: 0.8rem;
+}
 .wots-digit {
   width: 2.25rem;
   height: 1.6rem;
@@ -328,12 +487,16 @@ h1 { font-size: clamp(1.5rem, 5vw, 2.25rem); overflow-wrap: anywhere; }
   border-radius: 4px;
   background: transparent;
   color: var(--color);
-  font: 0.8rem ui-monospace, monospace;
+  font:
+    0.8rem ui-monospace,
+    monospace;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-button.wots-digit { cursor: pointer; }
+button.wots-digit {
+  cursor: pointer;
+}
 .wots-track {
   position: relative;
   display: flex;
@@ -343,23 +506,40 @@ button.wots-digit { cursor: pointer; }
   min-width: 0;
   height: 1.2rem;
 }
-.wots-header .wots-track { justify-content: space-between; height: auto; font-size: 0.8rem; }
-.wots-ellipsis { padding-left: 4rem; }
+.wots-header .wots-track {
+  justify-content: space-between;
+  height: auto;
+  font-size: 0.8rem;
+}
+.wots-ellipsis {
+  padding-left: 4rem;
+}
 .chain-cell {
   flex: 1;
   border: 1px solid var(--border-color);
   border-radius: 3px;
 }
-.chain-cell.signer, .chain-bar.signer { background: color-mix(in srgb, var(--c-0a9396) 45%, transparent); }
-.chain-cell.revealed { background: var(--c-ee9b00); border-color: var(--c-ee9b00); }
-.chain-cell.verifier { border-color: var(--c-ee9b00); }
+.chain-cell.signer,
+.chain-bar.signer {
+  background: color-mix(in srgb, var(--c-0a9396) 45%, transparent);
+}
+.chain-cell.revealed {
+  background: var(--c-ee9b00);
+  border-color: var(--c-ee9b00);
+}
+.chain-cell.verifier {
+  border-color: var(--c-ee9b00);
+}
 .chain-bar {
   position: absolute;
   top: 0;
   bottom: 0;
   border-radius: 3px;
 }
-.chain-bar.verifier { border: 1px solid var(--c-ee9b00); box-sizing: border-box; }
+.chain-bar.verifier {
+  border: 1px solid var(--c-ee9b00);
+  box-sizing: border-box;
+}
 .chain-bar-marker {
   position: absolute;
   top: -0.15rem;
@@ -370,8 +550,18 @@ button.wots-digit { cursor: pointer; }
   border-radius: 2px;
   z-index: 1;
 }
-.chain-group { display: flex; align-items: stretch; gap: 0.35rem; }
-.chain-rows { flex: 1; display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.chain-group {
+  display: flex;
+  align-items: stretch;
+  gap: 0.35rem;
+}
+.chain-rows {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
 .chain-bracket {
   display: flex;
   align-items: center;
@@ -382,48 +572,122 @@ button.wots-digit { cursor: pointer; }
   font-size: 0.75rem;
 }
 .chain-bracket::after {
-  content: "";
+  content: '';
   width: 0.4rem;
   align-self: stretch;
   border: 2px solid var(--border-color);
   border-right: none;
   border-radius: 3px 0 0 3px;
 }
-.chain-group .wots-index { width: 2.75rem; }
-.chain-group.omitted .wots-row-inner { opacity: 0.4; }
-.chain-group.omitted .chain-cell { background: transparent; border-style: dashed; }
+.chain-group .wots-index {
+  width: 2.75rem;
+}
+.chain-group.omitted .wots-row-inner {
+  opacity: 0.4;
+}
+.chain-group.omitted .chain-cell {
+  background: transparent;
+  border-style: dashed;
+}
 
 /* Emphasized math in scheme descriptions */
-.scheme-intro strong .katex { -webkit-text-stroke: 0.5px currentColor; }
+.scheme-intro strong .katex {
+  -webkit-text-stroke: 0.5px currentColor;
+}
 
 /* XMSS tree */
-.xmss-tree { display: block; width: 100%; height: auto; margin: 0 auto; }
-.xmss-tree .edge { stroke: var(--c-0a9396); stroke-width: 1.5; }
-.xmss-tree .bracket { stroke: currentColor; stroke-width: 1; opacity: 0.6; }
-.xmss-tree .tree-node { fill: var(--background-color); stroke: var(--c-0a9396); stroke-width: 2; }
-.xmss-tree .ots-node { fill: var(--c-ca6702); }
-.xmss-tree .ots-edge { stroke: var(--c-ca6702); stroke-width: 1.5; }
-.xmss-tree .ots-edge.faint { opacity: 0.5; stroke-width: 1; }
-.xmss-tree .edge.faint { opacity: 0.5; stroke-width: 1; }
-.xmss-tree .edge.dashed { stroke-dasharray: 4 3; }
-.xmss-tree .chain-value { fill: none; stroke: var(--c-ca6702); stroke-width: 1; }
-.xmss-tree .chain-end { fill: var(--c-ca6702); }
-.xmss-tree .label { fill: currentColor; font-size: 11px; font-family: ui-monospace, monospace; }
-.xmss-tree .ots-label { fill: var(--c-ca6702); }
-.xmss-tree .cell-signer { fill: color-mix(in srgb, var(--c-0a9396) 45%, transparent); }
-.xmss-tree .cell-revealed { fill: var(--c-ee9b00); }
-.xmss-tree .cell-verifier { fill: none; stroke: var(--c-ee9b00); stroke-width: 1; }
-.xmss-tree .cell-idle { fill: none; stroke: currentColor; stroke-width: 0.75; stroke-dasharray: 2 2; opacity: 0.4; }
+.xmss-tree {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.xmss-tree .edge {
+  stroke: var(--c-0a9396);
+  stroke-width: 1.5;
+}
+.xmss-tree .bracket {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.6;
+}
+.xmss-tree .tree-node {
+  fill: var(--background-color);
+  stroke: var(--c-0a9396);
+  stroke-width: 2;
+}
+.xmss-tree .ots-node {
+  fill: var(--c-ca6702);
+}
+.xmss-tree .ots-edge {
+  stroke: var(--c-ca6702);
+  stroke-width: 1.5;
+}
+.xmss-tree .ots-edge.faint {
+  opacity: 0.5;
+  stroke-width: 1;
+}
+.xmss-tree .edge.faint {
+  opacity: 0.5;
+  stroke-width: 1;
+}
+.xmss-tree .edge.dashed {
+  stroke-dasharray: 4 3;
+}
+.xmss-tree .chain-value {
+  fill: none;
+  stroke: var(--c-ca6702);
+  stroke-width: 1;
+}
+.xmss-tree .chain-end {
+  fill: var(--c-ca6702);
+}
+.xmss-tree .label {
+  fill: currentColor;
+  font-size: 11px;
+  font-family: ui-monospace, monospace;
+}
+.xmss-tree .ots-label {
+  fill: var(--c-ca6702);
+}
+.xmss-tree .cell-signer {
+  fill: color-mix(in srgb, var(--c-0a9396) 45%, transparent);
+}
+.xmss-tree .cell-revealed {
+  fill: var(--c-ee9b00);
+}
+.xmss-tree .cell-verifier {
+  fill: none;
+  stroke: var(--c-ee9b00);
+  stroke-width: 1;
+}
+.xmss-tree .cell-idle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.75;
+  stroke-dasharray: 2 2;
+  opacity: 0.4;
+}
 
 /* Parameter groups, colored per group */
 .grouped {
   border-left: 3px solid var(--group-color);
   padding-left: 0.6rem;
 }
-.grouped input[type="range"], .grouped input[type="checkbox"] { accent-color: var(--group-color); }
-.grouped > label { margin-bottom: 0; padding-bottom: 1rem; }
-.group-start { margin-top: 1rem; }
-.parameters h3 + .group-start { margin-top: 0; }
+.grouped input[type='range'],
+.grouped input[type='checkbox'] {
+  accent-color: var(--group-color);
+}
+.grouped > label {
+  margin-bottom: 0;
+  padding-bottom: 1rem;
+}
+.group-start {
+  margin-top: 1rem;
+}
+.parameters h3 + .group-start {
+  margin-top: 0;
+}
 .parameter-group {
   margin: 0 0 0.5rem;
   color: var(--group-color);
@@ -431,7 +695,10 @@ button.wots-digit { cursor: pointer; }
 }
 
 /* Result rows colored by parameter group */
-.result-row.grouped { border-left: 3px solid var(--group-color); padding-left: 0.5rem; }
+.result-row.grouped {
+  border-left: 3px solid var(--group-color);
+  padding-left: 0.5rem;
+}
 .group-legend {
   display: flex;
   flex-wrap: wrap;
@@ -441,9 +708,14 @@ button.wots-digit { cursor: pointer; }
   list-style: none;
   font-size: 0.8rem;
 }
-.group-legend li { display: flex; align-items: center; gap: 0.35rem; color: var(--group-color); }
+.group-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--group-color);
+}
 .group-legend li::before {
-  content: "";
+  content: '';
   width: 3px;
   height: 1em;
   background: var(--group-color);
@@ -456,10 +728,14 @@ button.wots-digit { cursor: pointer; }
   text-align: center;
   font-size: 0.8rem;
 }
-.site-footer p { margin: 0.25rem 0; }
+.site-footer p {
+  margin: 0.25rem 0;
+}
 
 /* Signature bar: one segment per component, coloured by its results group. */
-.sig-bar { margin: 0.4rem 0 0.7rem; }
+.sig-bar {
+  margin: 0.4rem 0 0.7rem;
+}
 .sig-bar-track {
   display: flex;
   height: 1.15rem;
@@ -474,8 +750,12 @@ button.wots-digit { cursor: pointer; }
   background: var(--group-color);
   cursor: pointer;
 }
-.sig-bar-seg + .sig-bar-seg { box-shadow: inset 1px 0 0 var(--background-color); }
-.sig-bar-seg.active { filter: brightness(1.4); }
+.sig-bar-seg + .sig-bar-seg {
+  box-shadow: inset 1px 0 0 var(--background-color);
+}
+.sig-bar-seg.active {
+  filter: brightness(1.4);
+}
 .sig-bar-readout {
   margin: 0.3rem 0 0;
   min-height: 1.3rem;
@@ -489,19 +769,28 @@ button.wots-digit { cursor: pointer; }
 
 /* Results with one column per signing path. */
 /* A wider results column, for the panels that carry two value columns. */
-.explorer.wide-results { grid-template-columns: 15rem minmax(0, 1fr) 24rem; }
+.explorer.wide-results {
+  grid-template-columns: 15rem minmax(0, 1fr) 24rem;
+}
 
 /* Parameters and results side by side, the visualization below them. Sits
    after .wide-results so it overrides that three-column rule. */
 @media (max-width: 60rem) {
-  .explorer, .explorer.wide-results {
+  .explorer,
+  .explorer.wide-results {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas: "parameters results" "visualization visualization";
+    grid-template-areas: 'parameters results' 'visualization visualization';
     gap: 0.75rem;
   }
-  .explorer > .parameters { grid-area: parameters; }
-  .explorer > .results { grid-area: results; }
-  .explorer > .visualization { grid-area: visualization; }
+  .explorer > .parameters {
+    grid-area: parameters;
+  }
+  .explorer > .results {
+    grid-area: results;
+  }
+  .explorer > .visualization {
+    grid-area: visualization;
+  }
   /* The columns are too narrow for a tooltip, so it spans the bottom of the screen. */
   .explorer .tooltip {
     position: fixed;
@@ -520,8 +809,14 @@ button.wots-digit { cursor: pointer; }
   column-gap: 0.5rem;
   align-items: baseline;
 }
-.results.two-columns .result-row dd { margin: 0; text-align: right; white-space: nowrap; }
-.results.two-columns .result-row dd:only-of-type { grid-column: 2 / -1; }
+.results.two-columns .result-row dd {
+  margin: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+.results.two-columns .result-row dd:only-of-type {
+  grid-column: 2 / -1;
+}
 
 /* Each value column keeps its path's colour the whole way down, so a figure
    is readable as stateful or stateless without looking back at the heading. */
@@ -531,7 +826,9 @@ button.wots-digit { cursor: pointer; }
   padding: 0.05rem 0.35rem;
   border-radius: 2px;
 }
-.results .column-heads { margin: 0.75rem 0 0; }
+.results .column-heads {
+  margin: 0.75rem 0 0;
+}
 .results .column-heads dd {
   font-weight: 600;
   color: var(--group-color);
@@ -540,20 +837,46 @@ button.wots-digit { cursor: pointer; }
   border-radius: 0;
 }
 /* Headings longer than a value column, such as SHRIMPS's, wrap within it. */
-.results.two-columns .column-heads dd { white-space: normal; align-self: end; }
+.results.two-columns .column-heads dd {
+  white-space: normal;
+  align-self: end;
+}
 
 /* Tradeoff diagram in the results panel. */
-.tradeoff { display: block; width: 100%; max-width: 340px; margin: 0.25rem auto 0; overflow: visible; }
-.tradeoff .radar-grid { fill: none; stroke: var(--border-color); stroke-width: 1; opacity: 0.35; }
-.tradeoff .radar-spoke { stroke: var(--border-color); stroke-width: 1; opacity: 0.35; }
+.tradeoff {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  margin: 0.25rem auto 0;
+  overflow: visible;
+}
+.tradeoff .radar-grid {
+  fill: none;
+  stroke: var(--border-color);
+  stroke-width: 1;
+  opacity: 0.35;
+}
+.tradeoff .radar-spoke {
+  stroke: var(--border-color);
+  stroke-width: 1;
+  opacity: 0.35;
+}
 .tradeoff .radar-shape {
   fill: color-mix(in srgb, var(--shape-color, var(--c-ca6702)) 26%, transparent);
   stroke: var(--shape-color, var(--c-ca6702));
   stroke-width: 2;
 }
-.tradeoff .radar-point { fill: var(--shape-color, var(--c-ca6702)); }
+.tradeoff .radar-point {
+  fill: var(--shape-color, var(--c-ca6702));
+}
 /* Which shape a drag grabs, shown only where the diagram draws more than one. */
-.drag-series { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: 0.75rem; }
+.drag-series {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+}
 .drag-series button {
   font: inherit;
   color: var(--color);
@@ -564,24 +887,46 @@ button.wots-digit { cursor: pointer; }
   cursor: pointer;
   opacity: 0.6;
 }
-.drag-series button[aria-pressed="true"] {
+.drag-series button[aria-pressed='true'] {
   opacity: 1;
   border-color: var(--group-color);
   box-shadow: inset 2px 0 0 var(--group-color);
 }
 
 /* Narrow screens show one value column at a time, picked with a toggle. */
-.column-toggle { display: none; margin-top: 0.75rem; }
+.column-toggle {
+  display: none;
+  margin-top: 0.75rem;
+}
 @media (max-width: 60rem) {
-  .column-toggle { display: flex; }
+  .column-toggle {
+    display: flex;
+  }
   /* Back to the single-column row, which wraps a value under a long label. */
-  .results.two-columns .result-row { display: flex; }
-  .results.two-columns .result-row dd { margin-left: auto; }
-  .results.two-columns .other-column { display: none; }
+  .results.two-columns .result-row {
+    display: flex;
+  }
+  .results.two-columns .result-row dd {
+    margin-left: auto;
+  }
+  .results.two-columns .other-column {
+    display: none;
+  }
 }
 
 /* The vertices are draggable, so the pointer says so over the diagram. */
-.tradeoff { cursor: grab; touch-action: none; }
-.tradeoff.dragging { cursor: grabbing; }
-.tradeoff .radar-swatch { fill: var(--shape-color, var(--c-ca6702)); }
-.tradeoff .radar-label { fill: var(--color); font-size: 10px; opacity: 0.85; }
+.tradeoff {
+  cursor: grab;
+  touch-action: none;
+}
+.tradeoff.dragging {
+  cursor: grabbing;
+}
+.tradeoff .radar-swatch {
+  fill: var(--shape-color, var(--c-ca6702));
+}
+.tradeoff .radar-label {
+  fill: var(--color);
+  font-size: 10px;
+  opacity: 0.85;
+}

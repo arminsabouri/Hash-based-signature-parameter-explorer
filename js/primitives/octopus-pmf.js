@@ -99,7 +99,7 @@ function recurse(ell, L, R, kL, kR, c) {
         for (let rR = 0; rR <= floorHalf(kR); rR++) {
           const wR = P(R, kR, rR);
           if (wR === 0) continue;
-          const singles = (kL + kR) - 2 * (rL + rR);
+          const singles = kL + kR - 2 * (rL + rR);
           const nxt = M(ell - 1, floorHalf(L), floorHalf(R), kL - rL, kR - rR, 0);
           accumulate(out, nxt, singles, wL * wR);
         }
@@ -112,7 +112,7 @@ function recurse(ell, L, R, kL, kR, c) {
           const wL = P(L, kL, rL);
           if (wL === 0) continue;
           const rR = 0;
-          const singles = (kL + kR) - 2 * (rL + rR);
+          const singles = kL + kR - 2 * (rL + rR);
           const nxt = M(ell - 1, floorHalf(L), 0, kL - rL, kR - rR, 1);
           accumulate(out, nxt, singles, wL);
         }
@@ -125,13 +125,16 @@ function recurse(ell, L, R, kL, kR, c) {
         for (let rL = 0; rL <= floorHalf(kL); rL++) {
           const wL = P(L, kL, rL);
           if (wL === 0) continue;
-          for (const [y, wy] of [[1, wY1], [0, wY0]]) {
+          for (const [y, wy] of [
+            [1, wY1],
+            [0, wY0],
+          ]) {
             if (wy === 0) continue;
             for (let rRp = 0; rRp <= floorHalf(kR - 1 - y); rRp++) {
               const wRp = P(R - 2, kR - 1 - y, rRp);
               if (wRp === 0) continue;
               const rR = y + rRp;
-              const singles = (kL + kR) - 2 * (rL + rR);
+              const singles = kL + kR - 2 * (rL + rR);
               const nxt = M(ell - 1, floorHalf(L), floorHalf(R), kL - rL, kR - rR, 1);
               accumulate(out, nxt, singles, wL * wy * wRp);
             }
@@ -145,7 +148,7 @@ function recurse(ell, L, R, kL, kR, c) {
         for (let rL = 0; rL <= floorHalf(kL); rL++) {
           const wL = P(L, kL, rL);
           if (wL === 0) continue;
-          const singles = (kL + kR) - 2 * rL;
+          const singles = kL + kR - 2 * rL;
           const nxt = M(ell - 1, floorHalf(L), 0, kL - rL, kR, -1);
           accumulate(out, nxt, singles, wL);
         }
@@ -158,12 +161,15 @@ function recurse(ell, L, R, kL, kR, c) {
         for (let rL = 0; rL <= floorHalf(kL); rL++) {
           const wL = P(L, kL, rL);
           if (wL === 0) continue;
-          for (const [z, wz] of [[0, wZ0], [1, wZ1]]) {
+          for (const [z, wz] of [
+            [0, wZ0],
+            [1, wZ1],
+          ]) {
             if (wz === 0) continue;
             for (let rRp = 0; rRp <= floorHalf(kR - z); rRp++) {
               const wRp = P(R - 2, kR - z, rRp);
               if (wRp === 0) continue;
-              const singles = (kL + kR) - 2 * (rL + rRp);
+              const singles = kL + kR - 2 * (rL + rRp);
               const nxt = M(ell - 1, floorHalf(L), floorHalf(R), kL - rL, kR - rRp, z === 1 ? 1 : -1);
               accumulate(out, nxt, singles, wL * wz * wRp);
             }
@@ -197,7 +203,7 @@ function recurse(ell, L, R, kL, kR, c) {
               const wR = P(R - 1, kRin, rR);
               if (wR === 0) continue;
               const merge = xL * xR;
-              const singles = (kL + kR) - 2 * (rL + rR + merge);
+              const singles = kL + kR - 2 * (rL + rR + merge);
               const kLnext = kL - xL - rL;
               const kRnext = kR - xR - rR + (xL + xR - merge);
               const nxt = M(ell - 1, Lnext, Rnext, kLnext, kRnext, xL + xR >= 1 ? 1 : -1);
@@ -219,7 +225,7 @@ function recurse(ell, L, R, kL, kR, c) {
           for (let rR = 0; rR <= floorHalf(kRin); rR++) {
             const wR = P(R - 1, kRin, rR);
             if (wR === 0) continue;
-            const singles = (kL + kR) - 2 * (rL + rR + xL);
+            const singles = kL + kR - 2 * (rL + rR + xL);
             const nxt = M(ell - 1, Lnext, Rnext, kL - xL - rL, kR - rR, 1);
             accumulate(out, nxt, singles, wxL * wL * wR);
           }
@@ -238,7 +244,7 @@ function recurse(ell, L, R, kL, kR, c) {
           for (let rR = 0; rR <= floorHalf(kRin); rR++) {
             const wR = P(R - 1, kRin, rR);
             if (wR === 0) continue;
-            const singles = (kL + kR) - 2 * (rL + rR);
+            const singles = kL + kR - 2 * (rL + rR);
             const nxt = M(ell - 1, Lnext, Rnext, kL - xL - rL, kR - rR + xL, xL === 1 ? 1 : -1);
             accumulate(out, nxt, singles, wxL * wL * wR);
           }

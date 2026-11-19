@@ -21,9 +21,15 @@ export const pow2 = (x) => (Number.isFinite(x) ? `\\(2^{-${x.toFixed(1)}}\\)` : 
 
 // The q parameter, shared with HagGrid.
 export const qParameter = {
-  key: 'q', type: 'range', min: 1, max: hg.Q_MAX, step: 1, default: 1,
+  key: 'q',
+  type: 'range',
+  min: 1,
+  max: hg.Q_MAX,
+  step: 1,
+  default: 1,
   label: '\\(q\\) (signatures on this key)',
-  tooltip: 'Signatures this key has already made, each on a different message. The forgery probability below is after \\(q\\) signatures.',
+  tooltip:
+    'Signatures this key has already made, each on a different message. The forgery probability below is after \\(q\\) signatures.',
 };
 
 // Figures shared with HagGrid, for a key in the primitive's shape.
@@ -60,7 +66,8 @@ export function keyResults({ keygenTooltip, signTooltip, verifyTooltip }) {
     },
     signatureBudget({
       label: 'Forgery probability after \\(q\\) signatures',
-      tooltip: 'Probability that a new message gets a signature an attacker can compute by hashing forward from the nodes of \\(q\\) past signatures on this key. Each message an attacker tries succeeds with this probability.',
+      tooltip:
+        'Probability that a new message gets a signature an attacker can compute by hashing forward from the nodes of \\(q\\) past signatures on this key. Each message an attacker tries succeeds with this probability.',
       value: (d) => pow2(d.forgeryLog2),
     }),
   ];
@@ -73,50 +80,98 @@ const hgWots = {
 
   parameters: [
     {
-      key: 'n', type: 'range', min: 8, max: 256, step: 8, default: 128, group: KEY,
+      key: 'n',
+      type: 'range',
+      min: 8,
+      max: 256,
+      step: 8,
+      default: 128,
+      group: KEY,
       ticks: [32, 64, 128, 256],
       label: '\\(n\\) (hash output bits)',
       tooltip: 'Size of each hash in bits, which sets how many bytes a signature takes.',
     },
     {
-      key: 'k', type: 'range', min: 2, max: 8, step: 1, default: 7, group: KEY,
+      key: 'k',
+      type: 'range',
+      min: 2,
+      max: 8,
+      step: 1,
+      default: 7,
+      group: KEY,
       label: '\\(k\\) (groups)',
-      tooltip: 'The chain ends of each group hash into the start of its group chain, and the ends of the \\(k\\) group chains hash into the public key.',
+      tooltip:
+        'The chain ends of each group hash into the start of its group chain, and the ends of the \\(k\\) group chains hash into the public key.',
     },
     {
-      key: 'j', type: 'range', step: 1, default: 5, group: KEY,
+      key: 'j',
+      type: 'range',
+      step: 1,
+      default: 5,
+      group: KEY,
       min: (s) => Math.max(1, s.k - 3),
       max: (s) => Math.min(s.k - 1, hg.maxCount(s.gl)),
       label: '\\(j\\) (hidden groups)',
-      tooltip: 'A signature hides \\(j\\) of the \\(k\\) groups and sends one node on each hidden group chain. It reveals the other \\(k - j\\) groups and sends one node on each of their chains.',
+      tooltip:
+        'A signature hides \\(j\\) of the \\(k\\) groups and sends one node on each hidden group chain. It reveals the other \\(k - j\\) groups and sends one node on each of their chains.',
     },
     {
-      key: 's', type: 'range', min: 1, step: 1, default: 4, group: KEY,
+      key: 's',
+      type: 'range',
+      min: 1,
+      step: 1,
+      default: 4,
+      group: KEY,
       max: (s) => Math.min(6, hg.maxCount(s.w)),
       label: '\\(s\\) (chains per group)',
       tooltip: 'Chains in each group. A revealed group sends one node on each of its \\(s\\) chains.',
     },
     {
-      key: 'w', type: 'range', min: 2, max: 16, step: 1, default: 16, group: KEY,
+      key: 'w',
+      type: 'range',
+      min: 2,
+      max: 16,
+      step: 1,
+      default: 16,
+      group: KEY,
       label: 'Chain length',
       tooltip: 'Values on each chain, its end included.',
     },
     {
-      key: 'dg', type: 'range', min: 0, step: 1, default: 20, group: KEY,
+      key: 'dg',
+      type: 'range',
+      min: 0,
+      step: 1,
+      default: 20,
+      group: KEY,
       max: (s) => s.s * (s.w - 1),
       label: '\\(d_g\\) (distance sum per revealed group)',
-      tooltip: 'The distances from the nodes of a revealed group to their chain ends sum to \\(d_g\\). The verifier walks them.',
+      tooltip:
+        'The distances from the nodes of a revealed group to their chain ends sum to \\(d_g\\). The verifier walks them.',
     },
     {
-      key: 'gl', type: 'range', min: 2, max: 16, step: 1, default: 8, group: KEY,
+      key: 'gl',
+      type: 'range',
+      min: 2,
+      max: 16,
+      step: 1,
+      default: 8,
+      group: KEY,
       label: 'Group chain length',
-      tooltip: 'Values on each group chain, its end included. The verifier walks a revealed group\'s group chain from its start.',
+      tooltip:
+        "Values on each group chain, its end included. The verifier walks a revealed group's group chain from its start.",
     },
     {
-      key: 'dh', type: 'range', min: 0, step: 1, default: 11, group: KEY,
+      key: 'dh',
+      type: 'range',
+      min: 0,
+      step: 1,
+      default: 11,
+      group: KEY,
       max: (s) => s.j * (s.gl - 1),
       label: '\\(d_h\\) (distance sum over hidden groups)',
-      tooltip: 'The distances from the nodes of the \\(j\\) hidden groups to their group chain ends sum to \\(d_h\\). The verifier walks them.',
+      tooltip:
+        'The distances from the nodes of the \\(j\\) hidden groups to their group chain ends sum to \\(d_h\\). The verifier walks them.',
     },
     qParameter,
   ],
@@ -129,9 +184,12 @@ const hgWots = {
   },
 
   results: keyResults({
-    keygenTooltip: 'Every chain and group chain to its end, one hash call per group on its chain ends, and one on the group chain ends for the public key.',
-    signTooltip: 'Every chain from its start up to the node the signature sends. A hidden group\'s group chain starts from its chain ends, so the signer builds that group in full. The fixed sums make this the same for every message.',
-    verifyTooltip: 'The walks from the sent nodes to their chain ends, \\(k - j\\) hash calls on chain ends, every revealed group chain from its start, and the hash call for the public key.',
+    keygenTooltip:
+      'Every chain and group chain to its end, one hash call per group on its chain ends, and one on the group chain ends for the public key.',
+    signTooltip:
+      "Every chain from its start up to the node the signature sends. A hidden group's group chain starts from its chain ends, so the signer builds that group in full. The fixed sums make this the same for every message.",
+    verifyTooltip:
+      'The walks from the sent nodes to their chain ends, \\(k - j\\) hash calls on chain ends, every revealed group chain from its start, and the hash call for the public key.',
   }),
 };
 
@@ -142,7 +200,8 @@ function leafSvg(s, sample) {
   const W = 560;
   const g = svg();
   const { width, height, gap } = CHAIN_CELL;
-  const keyX = W / 2, keyY = 28;
+  const keyX = W / 2,
+    keyY = 28;
   const groupW = (W - 40) / s.k;
   const groupTop = 76;
   const groupBottom = groupTop + s.gl * (height + gap);

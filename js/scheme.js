@@ -26,7 +26,10 @@ export function scheme(config) {
       // are applied before the watchers exist, so a dependent parameter keeps
       // the value in the link rather than being reset to its default.
       if (location.hash.slice(1) === config.id) {
-        this.state = clampState(config.parameters, { ...defaults, ...stateFromQuery(config.parameters, location.search) });
+        this.state = clampState(config.parameters, {
+          ...defaults,
+          ...stateFromQuery(config.parameters, location.search),
+        });
       }
 
       // The parameters that differ from the defaults go in the query string
@@ -149,9 +152,7 @@ export function scheme(config) {
       const at = this.tradeoffPoint(event);
       if (!at) return;
       const drawn = group.tradeoff(this.derived, this.dragSeries);
-      const free = config.parameters
-        .filter((p) => p.type === 'range' && !group.hold.includes(p.key))
-        .map((p) => p.key);
+      const free = config.parameters.filter((p) => p.type === 'range' && !group.hold.includes(p.key)).map((p) => p.key);
       this.state = solveDrag({
         config,
         spans: group.spans,
@@ -230,9 +231,7 @@ export function initialState(parameters) {
 }
 
 // Counts up to 2^40 as integers, larger ones as a power of two.
-export const approx = (x) => (x < 2 ** 40
-  ? Math.round(x).toLocaleString()
-  : `\\(2^{${Math.log2(x).toFixed(1)}}\\)`);
+export const approx = (x) => (x < 2 ** 40 ? Math.round(x).toLocaleString() : `\\(2^{${Math.log2(x).toFixed(1)}}\\)`);
 
 export const bytes = (bits) => {
   const b = bits / 8;

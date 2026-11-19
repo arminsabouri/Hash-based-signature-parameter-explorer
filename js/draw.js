@@ -32,7 +32,10 @@ export function svg() {
 // Draws the top three levels, elides the rest when h > 3, and draws up to
 // eight leaf slots as squares, styled by `leafClass` of the leaf index.
 // Returns the leaf row position.
-export function drawTree(g, { h, left, right, top, level = 40, radius = 7, leafSize = 14, leafClass = () => 'ots-node' }) {
+export function drawTree(
+  g,
+  { h, left, right, top, level = 40, radius = 7, leafSize = 14, leafClass = () => 'ots-node' },
+) {
   const leafCount = 2 ** h;
   const inner = Math.min(h, 3);
   const elided = h > 3;
@@ -75,8 +78,12 @@ export function drawTree(g, { h, left, right, top, level = 40, radius = 7, leafS
 // value count, and pk_i under the first, middle, and last positions. Returns the geometry for connecting lines.
 export function drawChains(g, { l, w, left, top, compact = false, rowHeight = 16, cellWidth = 14, gap = 3 }) {
   const rows = compact
-    ? (l <= 2 ? [...Array(l).keys()] : [0, null, l - 1])
-    : (l <= 5 ? [...Array(l).keys()] : [0, 1, 2, null, l - 1]);
+    ? l <= 2
+      ? [...Array(l).keys()]
+      : [0, null, l - 1]
+    : l <= 5
+      ? [...Array(l).keys()]
+      : [0, 1, 2, null, l - 1];
   const cells = Math.min(w, 16);
   const right = left + cells * (cellWidth + gap) - gap;
   const ends = [];
@@ -117,7 +124,8 @@ export function chainCells(w, digit) {
   };
   if (w <= 16) {
     return Array.from({ length: w }, (_, j) =>
-      el('chain-cell ' + (j < digit ? 'signer' : j === digit ? 'revealed' : 'verifier')));
+      el('chain-cell ' + (j < digit ? 'signer' : j === digit ? 'revealed' : 'verifier')),
+    );
   }
   const pct = (x) => (100 * x) / (w - 1);
   return [
@@ -134,7 +142,13 @@ export function drawLeafChains(g, { leafX, leafY, l, w, notes = [], compact = fa
   const top = leafY + 46 + 20 * notes.length;
   const busY = top - 16;
   g.line(leafX, leafY + 7, leafX, busY, 'ots-edge');
-  g.text(leafX + 8, leafY + 26, 'WOTS+C public key = hash call on pk\u2081, \u2026, pk\u2097', 'start', 'label ots-label');
+  g.text(
+    leafX + 8,
+    leafY + 26,
+    'WOTS+C public key = hash call on pk\u2081, \u2026, pk\u2097',
+    'start',
+    'label ots-label',
+  );
   notes.forEach((note, k) => g.text(leafX + 8, leafY + 40 + 14 * k, note, 'start', 'label ots-label'));
   const chains = drawChains(g, { l, w, left: 120, top, compact });
   const endsX = chains.right + 24;
@@ -236,7 +250,10 @@ export function drawHypertree(g, { hp, d, left, right, bx, top, otsLabel, rootLa
 export function drawForest(g, { k, a, plusC, left, right, top, bx, pkLabel }) {
   const slots = k <= 5 ? [...Array(k).keys()] : [0, 1, 2, null, k - 1];
   const slotW = (right - left) / slots.length;
-  const pkY = top, rootY = top + 60, baseY = top + 140, size = 10;
+  const pkY = top,
+    rootY = top + 60,
+    baseY = top + 140,
+    size = 10;
   const pkX = (left + right) / 2;
 
   if (pkLabel) g.text(pkX, pkY - 12, pkLabel);
@@ -259,7 +276,7 @@ export function drawForest(g, { k, a, plusC, left, right, top, bx, pkLabel }) {
     g.circle(cx, rootY, 7, 'tree-node');
     // One revealed leaf per tree: the first leaf for the FORS+C last tree,
     // otherwise an arbitrary position.
-    const leafX = dashed ? cx - hw + size / 2 : cx - hw + (hw * 2) * ((j * 0.37 + 0.3) % 1);
+    const leafX = dashed ? cx - hw + size / 2 : cx - hw + hw * 2 * ((j * 0.37 + 0.3) % 1);
     g.rect(leafX - size / 2, baseY + 6, size, size, 'ots-node');
     g.text(cx, baseY + 34, `tree ${j + 1}`);
     if (dashed) g.text(cx, baseY + 48, 'leaf 0', 'middle', 'label ots-label');
@@ -279,7 +296,8 @@ export function drawForest(g, { k, a, plusC, left, right, top, bx, pkLabel }) {
 // revealed, up to k of them, at illustrative positions.
 // shortcut: leaf slots are drawn as if the tree were full, upgrade if t not a power of two needs showing.
 export function drawPors(g, { k, t, left, right, top, bx }) {
-  let drawn = 0, revealed = 0;
+  let drawn = 0,
+    revealed = 0;
   const leafClass = (i) => {
     const reveal = i < t && drawn++ % 2 === 1 && revealed < k;
     if (reveal) revealed++;
@@ -299,10 +317,12 @@ export function drawPors(g, { k, t, left, right, top, bx }) {
 // axis points up and the rest follow clockwise.
 export function tradeoffSvg(axes, shapes, { radius = 68, rings = 4, front = null } = {}) {
   const named = shapes.filter((s) => s.name).length;
-  const W = 340, H = 226 + (named ? 18 : 0);
-  const cx = W / 2, cy = 116;
+  const W = 340,
+    H = 226 + (named ? 18 : 0);
+  const cx = W / 2,
+    cy = 116;
   const g = svg();
-  const angle = (i) => (-Math.PI / 2) + (i * 2 * Math.PI) / axes.length;
+  const angle = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / axes.length;
   const at = (i, r) => [cx + r * Math.cos(angle(i)), cy + r * Math.sin(angle(i))];
   const ring = (r) => axes.map((_, i) => at(i, r).join(',')).join(' ');
 
@@ -320,8 +340,10 @@ export function tradeoffSvg(axes, shapes, { radius = 68, rings = 4, front = null
   const drawOrder = shapes.filter((_, i) => i !== front).concat(shapes[front] ?? []);
   for (const shape of drawOrder) {
     const style = shape.color ? ` style="--shape-color: ${shape.color}"` : '';
-    g.raw(`<polygon points="${shape.values.map((v, i) => at(i, radius * v).join(',')).join(' ')}"`
-      + ` class="radar-shape"${style}/>`);
+    g.raw(
+      `<polygon points="${shape.values.map((v, i) => at(i, radius * v).join(',')).join(' ')}"` +
+        ` class="radar-shape"${style}/>`,
+    );
     shape.values.forEach((v, i) => {
       const [x, y] = at(i, radius * v);
       g.raw(`<circle cx="${x}" cy="${y}" r="3" class="radar-point"${style}/>`);
@@ -343,12 +365,14 @@ export function tradeoffSvg(axes, shapes, { radius = 68, rings = 4, front = null
   if (named) {
     const width = 108;
     const left = cx - (named * width) / 2;
-    shapes.filter((s) => s.name).forEach((s, i) => {
-      const x = left + i * width;
-      const style = s.color ? ` style="--shape-color: ${s.color}"` : '';
-      g.raw(`<rect x="${x}" y="${H - 14}" width="10" height="10" rx="2" class="radar-swatch"${style}/>`);
-      g.text(x + 16, H - 5, s.name, 'start', 'label radar-label');
-    });
+    shapes
+      .filter((s) => s.name)
+      .forEach((s, i) => {
+        const x = left + i * width;
+        const style = s.color ? ` style="--shape-color: ${s.color}"` : '';
+        g.raw(`<rect x="${x}" y="${H - 14}" width="10" height="10" rx="2" class="radar-swatch"${style}/>`);
+        g.text(x + 16, H - 5, s.name, 'start', 'label radar-label');
+      });
   }
   // The geometry and the drawn radii come back out so a pointer position can
   // be turned back into a spoke and a radius. See `vertexAt` in js/tradeoff.js.

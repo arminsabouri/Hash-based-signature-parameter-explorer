@@ -10,30 +10,64 @@ export const centerSum = (state) => Math.ceil((chainsOf(state) * (2 ** state.b -
 export function parameters(group) {
   return [
     {
-      key: 'n', type: 'range', min: 8, max: 256, step: 8, default: 128, group,
+      key: 'n',
+      type: 'range',
+      min: 8,
+      max: 256,
+      step: 8,
+      default: 128,
+      group,
       ticks: [32, 64, 128, 256],
       label: '\\(n\\) (hash output bits)',
-      tooltip: 'Hash output length in bits, which is also the length of the signed message. Every chain value is \\(n\\) bits.',
+      tooltip:
+        'Hash output length in bits, which is also the length of the signed message. Every chain value is \\(n\\) bits.',
     },
     {
-      key: 'b', type: 'range', min: 1, max: 8, step: 1, default: 4, group,
+      key: 'b',
+      type: 'range',
+      min: 1,
+      max: 8,
+      step: 1,
+      default: 4,
+      group,
       display: (b) => 2 ** b,
       label: '\\(w\\) (Winternitz parameter)',
-      tooltip: 'Each chain has \\(w\\) values and encodes \\(\\log_2 w\\) digest bits. A larger \\(w\\) gives fewer, longer chains.',
+      tooltip:
+        'Each chain has \\(w\\) values and encodes \\(\\log_2 w\\) digest bits. A larger \\(w\\) gives fewer, longer chains.',
     },
     {
-      key: 'z', type: 'range', min: 0, max: (s) => Math.min(8, len1Of(s) - 1), step: 1, default: 0, group,
+      key: 'z',
+      type: 'range',
+      min: 0,
+      max: (s) => Math.min(8, len1Of(s) - 1),
+      step: 1,
+      default: 0,
+      group,
       label: '\\(z\\) (zero-chains)',
-      tooltip: 'The last \\(z\\) digest digits must be zero, so those chains are left out of the signature. Each zero-chain multiplies the expected counter trials by \\(w\\).',
+      tooltip:
+        'The last \\(z\\) digest digits must be zero, so those chains are left out of the signature. Each zero-chain multiplies the expected counter trials by \\(w\\).',
     },
     {
-      key: 'S', type: 'range', min: 0, max: (s) => chainsOf(s) * (2 ** s.b - 1), step: 1, group,
-      default: centerSum, resetOn: ['n', 'b', 'z'],
+      key: 'S',
+      type: 'range',
+      min: 0,
+      max: (s) => chainsOf(s) * (2 ** s.b - 1),
+      step: 1,
+      group,
+      default: centerSum,
+      resetOn: ['n', 'b', 'z'],
       label: '\\(S_{w,n}\\) (target sum)',
-      tooltip: 'The signer grinds a counter until the digits of the \\(l\\) signed chains sum to \\(S_{w,n}\\), which replaces the checksum chains. Verification always takes \\(l(w-1) - S_{w,n}\\) steps, and \\(l(w-1)/2\\) needs the fewest counter trials.',
+      tooltip:
+        'The signer grinds a counter until the digits of the \\(l\\) signed chains sum to \\(S_{w,n}\\), which replaces the checksum chains. Verification always takes \\(l(w-1) - S_{w,n}\\) steps, and \\(l(w-1)/2\\) needs the fewest counter trials.',
     },
     {
-      key: 'r', type: 'range', min: 8, max: 64, step: 8, default: 32, group,
+      key: 'r',
+      type: 'range',
+      min: 8,
+      max: 64,
+      step: 8,
+      default: 32,
+      group,
       label: '\\(r\\) (counter bits)',
       tooltip: 'Size of the counter carried in the signature. SHRINCS uses 16 bits.',
     },
@@ -63,11 +97,16 @@ export function model(state) {
   const call = tweakedCompressions(n / 8);
   const grindCall = tweakedCompressions((n + r) / 8);
   const pkCalls = compressed ? 1 : 0;
-  const pkCall = compressed ? tweakedCompressions(l * n / 8) : 0;
+  const pkCall = compressed ? tweakedCompressions((l * n) / 8) : 0;
   const pBits = n;
 
   return {
-    w, len1, l, p, wcSearch, exhaustLog2,
+    w,
+    len1,
+    l,
+    p,
+    wcSearch,
+    exhaustLog2,
     sizes: {
       sk: n + pBits, // SK.seed and P
       pk: (compressed ? n : l * n) + pBits,

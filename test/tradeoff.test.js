@@ -42,8 +42,11 @@ test('the pinned spans are the ones the diagram actually draws against', () => {
     derived.leaves,
   ];
   const { svg } = group.tradeoff(derived);
-  const polygon = (cls) => svg.match(new RegExp(`<polygon points="([^"]*)" class="${cls}"`))[1]
-    .split(' ').map((p) => p.split(',').map(Number));
+  const polygon = (cls) =>
+    svg
+      .match(new RegExp(`<polygon points="([^"]*)" class="${cls}"`))[1]
+      .split(' ')
+      .map((p) => p.split(',').map(Number));
   // The centre and radius come from the outermost grid ring, so that moving
   // the diagram's geometry does not require touching this test.
   const rings = [...svg.matchAll(/<polygon points="([^"]*)" class="radar-grid"/g)];
@@ -133,8 +136,10 @@ test('SHRINCS draws both paths on the same axes', () => {
     const [x, y] = points.split(' ')[i].split(',').map(Number);
     return Math.hypot(x - cx, y - cy);
   };
-  assert.ok(Math.abs(radius(shapes[0][1], 3) - radius(shapes[1][1], 3)) < 1e-9,
-    'key generation is the same on both paths');
+  assert.ok(
+    Math.abs(radius(shapes[0][1], 3) - radius(shapes[1][1], 3)) < 1e-9,
+    'key generation is the same on both paths',
+  );
 });
 
 // Dragging a vertex. No spoke can be set on its own, so the check is that the
@@ -145,9 +150,7 @@ const dragSetup = (scheme, results, axis, radius, seriesIndex = 0) => {
   const state = initialState(scheme.parameters);
   const place = placeOn(results.spans);
   const anchor = results.series.map((s) => place(s.metrics(scheme.derive(state))));
-  const free = scheme.parameters
-    .filter((p) => p.type === 'range' && !results.hold.includes(p.key))
-    .map((p) => p.key);
+  const free = scheme.parameters.filter((p) => p.type === 'range' && !results.hold.includes(p.key)).map((p) => p.key);
   const solved = solveDrag({
     config: scheme,
     spans: results.spans,
@@ -181,8 +184,9 @@ test('dragging a vertex steps only the parameters the diagram leaves free', () =
     // its bound or its default is a function of the others, so a slider moved
     // by hand would carry it along the same way.
     const p = sphincs.parameters.find((one) => one.key === key);
-    const follows = ['min', 'max', 'default'].some((which) => typeof p[which] === 'function')
-      || (p.resetOn ?? []).some((dep) => free.includes(dep));
+    const follows =
+      ['min', 'max', 'default'].some((which) => typeof p[which] === 'function') ||
+      (p.resetOn ?? []).some((dep) => free.includes(dep));
     assert.ok(follows, `${key} moved but is held and depends on nothing free`);
   }
   assert.notDeepEqual(solved, state, 'the search moved something');
@@ -214,8 +218,11 @@ test('a drag grabs only the chosen shape when two are drawn', () => {
       const r = drawn.radius * v;
       const x = drawn.cx + r * Math.cos(drawn.angle(axis));
       const y = drawn.cy + r * Math.sin(drawn.angle(axis));
-      assert.equal(vertexAt(drawn, x, y, series).series, series,
-        `series ${series} axis ${axis} grabbed the wrong shape`);
+      assert.equal(
+        vertexAt(drawn, x, y, series).series,
+        series,
+        `series ${series} axis ${axis} grabbed the wrong shape`,
+      );
       const other = vertexAt(drawn, x, y, 1 - series);
       if (other) assert.equal(other.series, 1 - series, 'the other shape was searched');
     });
@@ -224,8 +231,10 @@ test('a drag grabs only the chosen shape when two are drawn', () => {
 
 test('the shape being dragged is drawn over the other one', () => {
   const derived = shrincs.derive(initialState(shrincs.parameters));
-  const painted = (front) => [...shrincsGroup.tradeoff(derived, front).svg
-    .matchAll(/class="radar-shape" style="--shape-color: ([^"]*)"/g)].map((m) => m[1]);
+  const painted = (front) =>
+    [...shrincsGroup.tradeoff(derived, front).svg.matchAll(/class="radar-shape" style="--shape-color: ([^"]*)"/g)].map(
+      (m) => m[1],
+    );
 
   // SVG has no z-index and paints in document order, so the series named as the
   // front one has to come last.

@@ -73,7 +73,8 @@ export function sign({ levels, bottom }) {
 
 // n-bit nodes in one leaf signature.
 export function nodes({ levels, bottom }) {
-  let opened = 1, total = 0;
+  let opened = 1,
+    total = 0;
   for (const level of levels) {
     total += opened * (level.units - level.open);
     opened *= level.open;
@@ -121,7 +122,8 @@ function coverTable(count, sum, max, mMax) {
     const size = side ** a;
     const pmf = new Float64Array(size);
     for (let idx = 0; idx < size; idx++) {
-      let x = idx, s = 0;
+      let x = idx,
+        s = 0;
       for (let c = 0; c < a; c++) {
         s += x % side;
         x = Math.floor(x / side);
@@ -141,7 +143,8 @@ function coverTable(count, sum, max, mMax) {
     const row = new Float64Array(mMax + 1);
     for (let idx = 0; idx < size; idx++) {
       if (pmf[idx] === 0) continue;
-      let x = idx, inside = true;
+      let x = idx,
+        inside = true;
       for (let c = 0; c < a; c++) {
         if (x % side === 0) inside = false;
         x = Math.floor(x / side);
@@ -202,7 +205,10 @@ function drawShape(open, others, mMax) {
   // Each transition is a target state and the numbers of opened items, of
   // already touched others, and of new others that the draw includes.
   const from = [0];
-  const to = [], opened = [], old = [], fresh = [];
+  const to = [],
+    opened = [],
+    old = [],
+    fresh = [];
   counts.forEach((c, s) => {
     const v = touched[s];
     for (let P = 0; P < 1 << open; P++) {
@@ -228,7 +234,8 @@ function drawShape(open, others, mMax) {
     from.push(to.length);
   });
   const shape = {
-    counts, touched,
+    counts,
+    touched,
     from: Int32Array.from(from),
     to: Int32Array.from(to),
     opened: Int8Array.from(opened),

@@ -1,7 +1,13 @@
 import * as lamport from '../primitives/lamport.js';
 import { bytes, num } from '../scheme.js';
 import {
-  blockSpace, compressionsTooltip, hashCalls, hashCallsNote, oneTime, signatureBudget, withMidstate,
+  blockSpace,
+  compressionsTooltip,
+  hashCalls,
+  hashCallsNote,
+  oneTime,
+  signatureBudget,
+  withMidstate,
 } from '../common-results.js';
 
 export default {
@@ -47,7 +53,9 @@ export default {
       ],
     },
     */
-    signatureBudget(oneTime('Signing two different messages reveals both secret values at every bit where they differ.')),
+    signatureBudget(
+      oneTime('Signing two different messages reveals both secret values at every bit where they differ.'),
+    ),
     blockSpace,
   ],
 };

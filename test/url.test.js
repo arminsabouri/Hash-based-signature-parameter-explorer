@@ -16,7 +16,21 @@ import sphincs from '../js/schemes/sphincs.js';
 import shrincs from '../js/schemes/shrincs.js';
 import shrimps from '../js/schemes/shrimps.js';
 
-const schemes = { lamport, wots, xmss, 'xmss-mt': xmssMt, fxmss, fors, 'pors-fp': porsFp, 'hg-wots': hgWots, haggrid, hgt, sphincs, shrincs, shrimps };
+const schemes = {
+  lamport,
+  wots,
+  xmss,
+  'xmss-mt': xmssMt,
+  fxmss,
+  fors,
+  'pors-fp': porsFp,
+  'hg-wots': hgWots,
+  haggrid,
+  hgt,
+  sphincs,
+  shrincs,
+  shrimps,
+};
 
 // A shared link carries the parameters that differ from the defaults, and
 // opening it restores them.

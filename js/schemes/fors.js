@@ -3,8 +3,16 @@ import { forgeryLog2 } from '../primitives/fors.js';
 import * as messageHash from '../primitives/message-hash.js';
 import { approx, bytes, num } from '../scheme.js';
 import {
-  blockSpace, counterExhaustion, hashCalls, hashCallsNote, messageCompressionsTooltip, messageHashNote,
-  probability, sigPart, signatureBudget, withMidstate,
+  blockSpace,
+  counterExhaustion,
+  hashCalls,
+  hashCallsNote,
+  messageCompressionsTooltip,
+  messageHashNote,
+  probability,
+  sigPart,
+  signatureBudget,
+  withMidstate,
 } from '../common-results.js';
 import { drawForest, svg } from '../draw.js';
 
@@ -22,10 +30,16 @@ export default {
   parameters: [
     ...fors.parameters(),
     {
-      key: 'logq', type: 'range', min: 0, max: 20, step: 1, default: 0,
+      key: 'logq',
+      type: 'range',
+      min: 0,
+      max: 20,
+      step: 1,
+      default: 0,
       display: (x) => (2 ** x).toLocaleString(),
       label: '\\(q\\) (signatures on this key pair)',
-      tooltip: 'Each signature reveals \\(k\\) more secret leaves. The forgery probability below is for a key pair that has signed \\(q\\) messages.',
+      tooltip:
+        'Each signature reveals \\(k\\) more secret leaves. The forgery probability below is for a key pair that has signed \\(q\\) messages.',
     },
   ],
 
@@ -43,7 +57,9 @@ export default {
 
     return {
       ...m,
-      plusC: state.plusC, k: state.k, q,
+      plusC: state.plusC,
+      k: state.k,
+      q,
       sizes,
       forgeryLog2: forgeryLog2(state, q),
       ...withMidstate({
@@ -75,7 +91,8 @@ export default {
     },
     {
       heading: 'Signature',
-      tooltip: 'The randomness \\(R\\) and, for each tree with an authentication path, the revealed secret leaf and its \\(a\\) sibling nodes. FORS+C adds the last tree\'s first leaf and the counter.',
+      tooltip:
+        "The randomness \\(R\\) and, for each tree with an authentication path, the revealed secret leaf and its \\(a\\) sibling nodes. FORS+C adds the last tree's first leaf and the counter.",
       bar: true,
       rows: [
         sigPart('Randomness \\(R\\)', 'R'),
@@ -86,11 +103,14 @@ export default {
     {
       heading: 'Search',
       show: (d) => d.plusC,
-      tooltip: 'Each trial recomputes the MGF1 part of \\(\\mathbf{H}_{\\mathbf{msg}}\\) with the counter and succeeds when the last \\(a\\) digest bits are zero, with probability \\(2^{-a}\\). WC search is the number of trials that suffices except with probability \\(2^{-30}\\).',
+      tooltip:
+        'Each trial recomputes the MGF1 part of \\(\\mathbf{H}_{\\mathbf{msg}}\\) with the counter and succeeds when the last \\(a\\) digest bits are zero, with probability \\(2^{-a}\\). WC search is the number of trials that suffices except with probability \\(2^{-30}\\).',
       rows: [
         { label: 'Success probability per trial', value: (d) => probability(d.p) },
         { label: 'WC search', value: (d) => approx(d.wcSearch) },
-        counterExhaustion('Probability that none of the \\(2^r\\) counter values meets the condition, \\((1 - 2^{-a})^{2^r}\\).'),
+        counterExhaustion(
+          'Probability that none of the \\(2^r\\) counter values meets the condition, \\((1 - 2^{-a})^{2^r}\\).',
+        ),
       ],
     },
     {
@@ -123,7 +143,8 @@ export default {
       },
       {
         label: 'Forgery probability after \\(q\\) signatures',
-        tooltip: 'Probability that a new digest opens only leaves already revealed: \\((1 - (1 - 2^{-a})^q)^k\\). For FORS+C the last tree is fixed and the digest must also end in \\(a\\) zero bits: \\(2^{-a}(1 - (1 - 2^{-a})^q)^{k-1}\\). Each digest an attacker tries succeeds with this probability.',
+        tooltip:
+          'Probability that a new digest opens only leaves already revealed: \\((1 - (1 - 2^{-a})^q)^k\\). For FORS+C the last tree is fixed and the digest must also end in \\(a\\) zero bits: \\(2^{-a}(1 - (1 - 2^{-a})^q)^{k-1}\\). Each digest an attacker tries succeeds with this probability.',
         value: (d) => pow2(d.forgeryLog2),
       },
     ),
@@ -137,7 +158,13 @@ function forestSvg(k, a, plusC) {
   const W = 560;
   const g = svg();
   const forest = drawForest(g, {
-    k, a, plusC, left: 40, right: W - 120, top: 30, bx: W - 100,
+    k,
+    a,
+    plusC,
+    left: 40,
+    right: W - 120,
+    top: 30,
+    bx: W - 100,
     pkLabel: 'FORS public key = hash call on root\u2081, \u2026, root\u2096',
   });
   return { svg: g.toString(), width: W, height: forest.bottom };

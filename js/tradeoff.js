@@ -55,9 +55,11 @@ export function cornerStates(parameters, hold = []) {
       ranges.forEach((p, i) => {
         const lo = resolve(p.min, state);
         const hi = resolve(p.max, state);
-        state[p.key] = (m & (1 << i)) ? hi : lo;
+        state[p.key] = m & (1 << i) ? hi : lo;
       });
-      fixed.forEach((p) => { state[p.key] = resolve(p.default, state); });
+      fixed.forEach((p) => {
+        state[p.key] = resolve(p.default, state);
+      });
       states.push(state);
     }
   }
@@ -86,12 +88,13 @@ export function axisSpans(config, series, hold) {
 
 // Where a figure sits on its spoke, in [0, 1]. The figures span many orders of
 // magnitude, so each sits on a log scale between its two pinned endpoints.
-export const placeOn = (spans) => (metrics) => AXES.map((axis, i) => {
-  const [min, max] = spans[i];
-  const v = axis.of(metrics);
-  const t = max > min ? (Math.log(v) - Math.log(min)) / (Math.log(max) - Math.log(min)) : 0.5;
-  return Math.min(1, Math.max(0, t));
-});
+export const placeOn = (spans) => (metrics) =>
+  AXES.map((axis, i) => {
+    const [min, max] = spans[i];
+    const v = axis.of(metrics);
+    const t = max > min ? (Math.log(v) - Math.log(min)) / (Math.log(max) - Math.log(min)) : 0.5;
+    return Math.min(1, Math.max(0, t));
+  });
 
 // The vertex nearest a point, as a series and axis pair, or null when the point
 // is further than `within` from every vertex. `drawn` is what `tradeoffSvg`
@@ -118,8 +121,8 @@ export function vertexAt(drawn, x, y, only = null, within = 14) {
 // Where along a spoke a point falls, in [0, 1]: its distance from the centre
 // projected onto that spoke's direction.
 export function radiusAt(drawn, axis, x, y) {
-  const t = ((x - drawn.cx) * Math.cos(drawn.angle(axis))
-    + (y - drawn.cy) * Math.sin(drawn.angle(axis))) / drawn.radius;
+  const t =
+    ((x - drawn.cx) * Math.cos(drawn.angle(axis)) + (y - drawn.cy) * Math.sin(drawn.angle(axis))) / drawn.radius;
   return Math.min(1, Math.max(0, t));
 }
 
@@ -135,18 +138,18 @@ const TARGET_WEIGHT = 8;
 // instead of being rearranged freely. The search is coordinate descent over the
 // free parameters, one step at a time, so it returns a state reachable from the
 // current one and not merely one that fits.
-export function solveDrag({
-  config, spans, series, free, target, anchor, state, steps = 40,
-}) {
+export function solveDrag({ config, spans, series, free, target, anchor, state, steps = 40 }) {
   const place = placeOn(spans);
   const params = config.parameters.filter((p) => p.type === 'range' && free.includes(p.key));
   const shape = (s) => series.map((one) => place(one.metrics(config.derive({ ...s }))));
 
   const cost = (values) => {
     let total = TARGET_WEIGHT * (values[target.series][target.axis] - target.radius) ** 2;
-    values.forEach((row, s) => row.forEach((v, i) => {
-      if (s !== target.series || i !== target.axis) total += (v - anchor[s][i]) ** 2;
-    }));
+    values.forEach((row, s) =>
+      row.forEach((v, i) => {
+        if (s !== target.series || i !== target.axis) total += (v - anchor[s][i]) ** 2;
+      }),
+    );
     return total;
   };
 
@@ -195,11 +198,12 @@ export function tradeoffGroup({ heading = 'Tradeoff diagram', spans, series, hol
     hold,
     // `front` is the series drawn last, so the one being dragged is not hidden
     // under the other.
-    tradeoff: (derived, front = null) => tradeoffSvg(
-      AXES,
-      series.map((s) => ({ name: s.name, color: s.color, values: place(s.metrics(derived)) })),
-      { front: series.length > 1 ? front : null },
-    ),
+    tradeoff: (derived, front = null) =>
+      tradeoffSvg(
+        AXES,
+        series.map((s) => ({ name: s.name, color: s.color, values: place(s.metrics(derived)) })),
+        { front: series.length > 1 ? front : null },
+      ),
     rows: [],
   };
 }

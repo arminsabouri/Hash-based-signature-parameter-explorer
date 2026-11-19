@@ -68,8 +68,10 @@ test('the compact instance reproduces the reference signing cost once its parts 
     const ots = wotsC.model({ ...state, compressed: true });
     const tree = merkleTree.model({ h: state.hp, n: N }, ots);
     assert.equal(
-      s.cp.pors.keygen.compressions + s.cp.pors.expected * (THEIR_HMSG + THEIR_PRFMSG)
-        + v.d * tree.keygen.compressions + v.d * Math.ceil(1 / ots.p),
+      s.cp.pors.keygen.compressions +
+        s.cp.pors.expected * (THEIR_HMSG + THEIR_PRFMSG) +
+        v.d * tree.keygen.compressions +
+        v.d * Math.ceil(1 / ots.p),
       want.sg,
       `${key} signing, reference composition`,
     );
@@ -90,7 +92,7 @@ const POST_ROWS = [
   { k: 10, a: 12, h: 22, d: 2, size: 3000, sign: 2.5 },
 ];
 
-test('the compact path reproduces every row of the post\'s table', () => {
+test("the compact path reproduces every row of the post's table", () => {
   // The post ran costs.sage at commit f2ea2a2, where R is 32 bytes and each
   // two-block Th costs 2 compressions. Here R is n = 16 bytes, as in FIPS 205,
   // so every size is 16 bytes smaller. The signing cost is rebuilt under that
@@ -107,8 +109,12 @@ test('the compact path reproduces every row of the post\'s table', () => {
     const t = row.k * 2 ** row.a;
     const th = (x) => Math.ceil((128 + 96 + 128 * x + 65) / 512);
     const merkle = 2 ** state.hp * (ots.l + ots.l * 15 + th(ots.l)) + (2 ** state.hp - 1) * 2;
-    const sign = row.d * merkle + row.d * Math.ceil(1 / ots.p)
-      + 2 * t + (t - 1) * 2 + d0.cp.pors.expected * (THEIR_HMSG + THEIR_PRFMSG);
+    const sign =
+      row.d * merkle +
+      row.d * Math.ceil(1 / ots.p) +
+      2 * t +
+      (t - 1) * 2 +
+      d0.cp.pors.expected * (THEIR_HMSG + THEIR_PRFMSG);
     assert.equal((sign / 1e6).toFixed(1), row.sign.toFixed(1), `${where} signing cost`);
   }
 });

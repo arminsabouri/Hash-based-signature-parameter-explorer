@@ -59,16 +59,30 @@ function compute(w, len1, topBits) {
 export function parameters(group) {
   return [
     {
-      key: 'n', type: 'range', min: 8, max: 256, step: 8, default: 128, group,
+      key: 'n',
+      type: 'range',
+      min: 8,
+      max: 256,
+      step: 8,
+      default: 128,
+      group,
       ticks: [32, 64, 128, 256],
       label: '\\(n\\) (hash output bits)',
-      tooltip: 'Hash output length in bits, which is also the length of the signed message. Every chain value is \\(n\\) bits.',
+      tooltip:
+        'Hash output length in bits, which is also the length of the signed message. Every chain value is \\(n\\) bits.',
     },
     {
-      key: 'b', type: 'range', min: 1, max: 8, step: 1, default: 4, group,
+      key: 'b',
+      type: 'range',
+      min: 1,
+      max: 8,
+      step: 1,
+      default: 4,
+      group,
       display: (b) => 2 ** b,
       label: '\\(w\\) (Winternitz parameter)',
-      tooltip: 'Each chain has \\(w\\) values and encodes \\(\\log_2 w\\) message bits. A larger \\(w\\) gives fewer, longer chains.',
+      tooltip:
+        'Each chain has \\(w\\) values and encodes \\(\\log_2 w\\) message bits. A larger \\(w\\) gives fewer, longer chains.',
     },
   ];
 }
@@ -83,7 +97,8 @@ export function model({ n, b, compressed = true }) {
   const verifySteps = (C) => C + len2 * (w - 1) - digits(C, w, len2).reduce((a, x) => a + x, 0);
 
   const maxS = (len1 - 1) * (w - 1) + 2 ** topBits - 1;
-  let worstVerify = 0, worstSign = 0;
+  let worstVerify = 0,
+    worstSign = 0;
   for (let S = 0; S <= maxS; S++) {
     const v = verifySteps(len1 * (w - 1) - S);
     worstVerify = Math.max(worstVerify, v);
@@ -94,11 +109,14 @@ export function model({ n, b, compressed = true }) {
   // compression call takes all len chain ends.
   const call = tweakedCompressions(n / 8);
   const pkCalls = compressed ? 1 : 0;
-  const pkCall = compressed ? tweakedCompressions(len * n / 8) : 0;
+  const pkCall = compressed ? tweakedCompressions((len * n) / 8) : 0;
   const pBits = n;
 
   return {
-    w, len1, len2, len,
+    w,
+    len1,
+    len2,
+    len,
     sizes: {
       sk: n + pBits, // SK.seed and P
       pk: (compressed ? n : len * n) + pBits,

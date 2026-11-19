@@ -62,19 +62,26 @@ function compact(state) {
   sizes.sig = sizes.R + sizes.fts + sizes.ots + sizes.authPath + sizes.sibling;
 
   return {
-    leaves: 2 ** (d * hp), h: d * hp, t: pors.t, pors, wots: { p: ots.p, wcSearch: ots.wcSearch },
+    leaves: 2 ** (d * hp),
+    h: d * hp,
+    t: pors.t,
+    pors,
+    wots: { p: ots.p, wcSearch: ots.wcSearch },
     sizes,
     keygen: tree.keygen,
     sign: {
       prf: pors.sign.prf + d * (tree.keygen.prf + ots.sign.prf),
       th: pors.sign.th + d * (tree.keygen.th + ots.sign.th),
-      compressions: msg.sign.compressions + pors.sign.compressions
-        + d * (tree.keygen.compressions + ots.sign.compressions),
+      compressions:
+        msg.sign.compressions + pors.sign.compressions + d * (tree.keygen.compressions + ots.sign.compressions),
     },
     verify: {
       th: pors.verify.th + d * (ots.verify.th + tree.verify.th) + pkHash(n).th,
-      compressions: msg.verify.compressions + pors.verify.compressions
-        + d * (ots.verify.compressions + tree.verify.compressions) + pkHash(n).compressions,
+      compressions:
+        msg.verify.compressions +
+        pors.verify.compressions +
+        d * (ots.verify.compressions + tree.verify.compressions) +
+        pkHash(n).compressions,
     },
   };
 }
@@ -98,19 +105,24 @@ function fallback(state) {
   sizes.sig = sizes.R + sizes.fts + sizes.ots + sizes.authPath + sizes.sibling;
 
   return {
-    leaves: 2 ** (s.d * s.hp), h: s.d * s.hp, t: f.t,
+    leaves: 2 ** (s.d * s.hp),
+    h: s.d * s.hp,
+    t: f.t,
     sizes,
     keygen: tree.keygen,
     sign: {
       prf: f.sign.prf + s.d * (tree.keygen.prf + ots.sign.prf),
       th: f.sign.th + s.d * (tree.keygen.th + ots.sign.th),
-      compressions: msg.sign.compressions + f.sign.compressions
-        + s.d * (tree.keygen.compressions + ots.sign.compressions),
+      compressions:
+        msg.sign.compressions + f.sign.compressions + s.d * (tree.keygen.compressions + ots.sign.compressions),
     },
     verify: {
       th: f.verify.th + s.d * (ots.verify.th + tree.verify.th) + pkHash(n).th,
-      compressions: msg.verify.compressions + f.verify.compressions
-        + s.d * (ots.verify.compressions + tree.verify.compressions) + pkHash(n).compressions,
+      compressions:
+        msg.verify.compressions +
+        f.verify.compressions +
+        s.d * (ots.verify.compressions + tree.verify.compressions) +
+        pkHash(n).compressions,
     },
   };
 }
@@ -145,10 +157,7 @@ const path = (name, color, of) => ({
   },
 });
 
-const SERIES = [
-  path(CP, 'var(--c-0a9396)', (d) => d.cp),
-  path(FP, 'var(--c-ca6702)', (d) => d.fp),
-];
+const SERIES = [path(CP, 'var(--c-0a9396)', (d) => d.cp), path(FP, 'var(--c-ca6702)', (d) => d.fp)];
 
 // The knobs that tune a search, and n_dev and n_dsig, which no axis reads,
 // held at their defaults when the endpoints are worked out.
@@ -173,42 +182,84 @@ const scheme = {
   parameters: [
     { ...pick(wotsCParams, ['n'])[0], group: undefined },
     {
-      key: 'devLog2', type: 'range', min: 0, max: 20, step: 1, default: 10, group: CP,
+      key: 'devLog2',
+      type: 'range',
+      min: 0,
+      max: 20,
+      step: 1,
+      default: 10,
+      group: CP,
       display: (v) => `2^${v}`,
       label: '\\(n_{\\text{dev}}\\) (upper bound on device initializations)',
-      tooltip: 'Each device signs through the compact instance at most \\(n_{\\text{dsig}}\\) times, so the compact instance is parameterized for \\(q_s = n_{\\text{dev}} \\cdot n_{\\text{dsig}}\\) signatures. A device that loses its state and is initialized again from the seed counts again.',
+      tooltip:
+        'Each device signs through the compact instance at most \\(n_{\\text{dsig}}\\) times, so the compact instance is parameterized for \\(q_s = n_{\\text{dev}} \\cdot n_{\\text{dsig}}\\) signatures. A device that loses its state and is initialized again from the seed counts again.',
     },
     {
-      key: 'dsigLog2', type: 'range', min: 0, max: 8, step: 1, default: 0, group: CP,
+      key: 'dsigLog2',
+      type: 'range',
+      min: 0,
+      max: 8,
+      step: 1,
+      default: 0,
+      group: CP,
       display: (v) => `2^${v}`,
       label: '\\(n_{\\text{dsig}}\\) (compact-path signatures per device)',
       tooltip: 'Signatures each device makes through the compact instance before it switches to the fallback instance.',
     },
     {
-      key: 'hp', type: 'range', min: 1, max: 20, step: 1, default: 12, group: CP,
-      label: '\\(h\'\\) (height of each XMSS tree)',
-      tooltip: 'Each tree has \\(2^{h\'}\\) WOTS+C leaves. Key generation builds the top-layer tree, and each layer adds \\(h\'\\) nodes to the signature.',
+      key: 'hp',
+      type: 'range',
+      min: 1,
+      max: 20,
+      step: 1,
+      default: 12,
+      group: CP,
+      label: "\\(h'\\) (height of each XMSS tree)",
+      tooltip:
+        "Each tree has \\(2^{h'}\\) WOTS+C leaves. Key generation builds the top-layer tree, and each layer adds \\(h'\\) nodes to the signature.",
     },
     {
-      key: 'd', type: 'range', min: 1, max: 32, step: 1, default: 1, group: CP,
+      key: 'd',
+      type: 'range',
+      min: 1,
+      max: 32,
+      step: 1,
+      default: 1,
+      group: CP,
       label: '\\(d\\) (number of layers)',
-      tooltip: 'The hypertree has total height \\(h = d \\cdot h\'\\) and \\(2^h\\) bottom-layer leaves, one PORS+FP key pair each.',
+      tooltip:
+        "The hypertree has total height \\(h = d \\cdot h'\\) and \\(2^h\\) bottom-layer leaves, one PORS+FP key pair each.",
     },
     ...pick(wotsCParams, ['b', 'z', 'S', 'r']),
     ...pick(porsParams, ['k', 'a']),
     {
-      ...pick(porsParams, ['mmax'])[0], default: defaultMmax, resetOn: ['n', 'k', 'a', 'hp', 'd', 'b', 'z', 'S'],
+      ...pick(porsParams, ['mmax'])[0],
+      default: defaultMmax,
+      resetOn: ['n', 'k', 'a', 'hp', 'd', 'b', 'z', 'S'],
     },
     { ...pick(wotsCParams, ['b'])[0], key: 'fB', group: FP },
     {
-      key: 'fHp', type: 'range', min: 1, max: 20, step: 1, default: 9, group: FP,
-      label: '\\(h\'\\) (height of each XMSS tree)',
-      tooltip: 'Each tree of the hypertree has \\(2^{h\'}\\) WOTS leaves. Key generation builds the top-layer tree.',
+      key: 'fHp',
+      type: 'range',
+      min: 1,
+      max: 20,
+      step: 1,
+      default: 9,
+      group: FP,
+      label: "\\(h'\\) (height of each XMSS tree)",
+      tooltip: "Each tree of the hypertree has \\(2^{h'}\\) WOTS leaves. Key generation builds the top-layer tree.",
     },
     {
-      key: 'fD', type: 'range', min: 1, max: 32, step: 1, default: 7, group: FP,
+      key: 'fD',
+      type: 'range',
+      min: 1,
+      max: 32,
+      step: 1,
+      default: 7,
+      group: FP,
       label: '\\(d\\) (number of layers)',
-      tooltip: 'The hypertree has total height \\(h = d \\cdot h\'\\). Each layer adds one WOTS signature and one authentication path to the fallback signature.',
+      tooltip:
+        "The hypertree has total height \\(h = d \\cdot h'\\). Each layer adds one WOTS signature and one authentication path to the fallback signature.",
     },
     { ...pick(forsParams, ['k'])[0], key: 'fK' },
     { ...pick(forsParams, ['a'])[0], key: 'fA' },
@@ -226,8 +277,14 @@ const scheme = {
       compressions: cp.keygen.compressions + fp.keygen.compressions + hash.compressions,
     };
     return {
-      cp, fp, keygen, n: state.n, k: state.k, a: state.a,
-      devLog2: state.devLog2, dsigLog2: state.dsigLog2,
+      cp,
+      fp,
+      keygen,
+      n: state.n,
+      k: state.k,
+      a: state.a,
+      devLog2: state.devLog2,
+      dsigLog2: state.dsigLog2,
       sizes: { pk: state.n },
       ...withMidstate({ keygen, sign: cp.sign, verify: cp.verify }),
     };
@@ -239,32 +296,44 @@ const scheme = {
       rows: [
         {
           label: 'Public key',
-          tooltip: 'A hash of the public keys of both instances. The verifier rebuilds the signing instance\'s public key from the signature and hashes it with the other one, which the signature carries.',
+          tooltip:
+            "A hash of the public keys of both instances. The verifier rebuilds the signing instance's public key from the signature and hashes it with the other one, which the signature carries.",
           value: (d) => bytes(d.sizes.pk),
         },
       ],
     },
     {
       heading: 'Signature',
-      tooltip: 'A SPHINCS+ signature under the selected instance, followed by the public key of the other instance. Both instances share \\(\\mathrm{PK.seed}\\), so that public key is its \\(\\mathrm{PK.root}\\) alone.',
+      tooltip:
+        'A SPHINCS+ signature under the selected instance, followed by the public key of the other instance. Both instances share \\(\\mathrm{PK.seed}\\), so that public key is its \\(\\mathrm{PK.root}\\) alone.',
       rows: [
         { label: 'Randomness \\(R\\)', values: [(d) => bytes(d.cp.sizes.R), (d) => bytes(d.fp.sizes.R)] },
         { label: 'PORS+FP signature', values: [(d) => bytes(d.cp.sizes.fts), dash] },
         { label: 'FORS signature', values: [dash, (d) => bytes(d.fp.sizes.fts)] },
-        { label: 'OTS signatures (\\(d \\times \\sigma_{\\mathrm{OTS}}\\))', values: [(d) => bytes(d.cp.sizes.ots), (d) => bytes(d.fp.sizes.ots)] },
-        { label: '\\(d \\times \\mathrm{AuthPath}\\)', values: [(d) => bytes(d.cp.sizes.authPath), (d) => bytes(d.fp.sizes.authPath)] },
+        {
+          label: 'OTS signatures (\\(d \\times \\sigma_{\\mathrm{OTS}}\\))',
+          values: [(d) => bytes(d.cp.sizes.ots), (d) => bytes(d.fp.sizes.ots)],
+        },
+        {
+          label: '\\(d \\times \\mathrm{AuthPath}\\)',
+          values: [(d) => bytes(d.cp.sizes.authPath), (d) => bytes(d.fp.sizes.authPath)],
+        },
         { label: 'Sibling public key', values: [(d) => bytes(d.cp.sizes.sibling), (d) => bytes(d.fp.sizes.sibling)] },
         { label: 'Total', values: [(d) => bytes(d.cp.sizes.sig), (d) => bytes(d.fp.sizes.sig)] },
       ],
     },
     {
       heading: 'Search',
-      tooltip: 'The compact instance grinds twice: the WOTS+C counter at each of the \\(d\\) layers, and the digest until the PORS+FP authentication set has at most \\(m_{\\max}\\) nodes. WC search is the number of trials that suffices except with probability \\(2^{-30}\\).',
+      tooltip:
+        'The compact instance grinds twice: the WOTS+C counter at each of the \\(d\\) layers, and the digest until the PORS+FP authentication set has at most \\(m_{\\max}\\) nodes. WC search is the number of trials that suffices except with probability \\(2^{-30}\\).',
       rows: [
         { label: 'PORS+FP leaves (\\(t = k \\cdot 2^a\\))', values: [(d) => approx(d.cp.t), dash] },
         { label: 'PORS+FP success probability per trial', values: [(d) => probability(d.cp.pors.p), dash] },
         { label: 'PORS+FP WC search', values: [(d) => approx(d.cp.pors.wcSearch), dash] },
-        { label: 'WOTS+C success probability per trial (\\(p_\\nu\\))', values: [(d) => probability(d.cp.wots.p), dash] },
+        {
+          label: 'WOTS+C success probability per trial (\\(p_\\nu\\))',
+          values: [(d) => probability(d.cp.wots.p), dash],
+        },
         { label: 'WOTS+C WC search', values: [(d) => approx(d.cp.wots.wcSearch), dash] },
       ],
     },
@@ -282,21 +351,27 @@ const scheme = {
       rows: [
         {
           label: '\\(q_s = n_{\\text{dev}} \\cdot n_{\\text{dsig}}\\)',
-          tooltip: 'The number of signatures the compact instance is parameterized to support. Each device signs through it at most \\(n_{\\text{dsig}}\\) times.',
+          tooltip:
+            'The number of signatures the compact instance is parameterized to support. Each device signs through it at most \\(n_{\\text{dsig}}\\) times.',
           values: [(d) => approx(qs(d)), dash],
         },
         {
           label: 'Security',
-          tooltip: 'At \\(q_s\\) compact-path signatures, as security.sage in SPHINCS-Parameters computes it for PORS+FP: \\(-\\log_2 \\max(2^{-n}, \\sigma)\\), where \\(\\sigma\\) sums, over \\(r\\), the probability that \\(r\\) signatures hit one of the \\(2^h\\) instances times the probability that a fresh digest selects only leaves they revealed.',
+          tooltip:
+            'At \\(q_s\\) compact-path signatures, as security.sage in SPHINCS-Parameters computes it for PORS+FP: \\(-\\log_2 \\max(2^{-n}, \\sigma)\\), where \\(\\sigma\\) sums, over \\(r\\), the probability that \\(r\\) signatures hit one of the \\(2^h\\) instances times the probability that a fresh digest selects only leaves they revealed.',
           values: [(d) => `${porsFp.securityBits({ n: d.n, k: d.k, a: d.a, h: d.cp.h }, qs(d)).toFixed(1)} bits`, dash],
         },
         {
           label: 'State counter',
-          tooltip: 'Per key, the device stores the number of compact-path signatures made, \\(\\lceil \\log_2(n_{\\text{dsig}} + 1) \\rceil\\) bits. With keys derived from one seed, it keeps this for every derived key.',
-          values: [(d) => {
-            const bits = Math.ceil(Math.log2(2 ** d.dsigLog2 + 1));
-            return `${num(bits)} ${bits === 1 ? 'bit' : 'bits'}`;
-          }, dash],
+          tooltip:
+            'Per key, the device stores the number of compact-path signatures made, \\(\\lceil \\log_2(n_{\\text{dsig}} + 1) \\rceil\\) bits. With keys derived from one seed, it keeps this for every derived key.',
+          values: [
+            (d) => {
+              const bits = Math.ceil(Math.log2(2 ** d.dsigLog2 + 1));
+              return `${num(bits)} ${bits === 1 ? 'bit' : 'bits'}`;
+            },
+            dash,
+          ],
         },
         {
           label: 'Hypertree leaves (\\(2^h\\))',
@@ -327,14 +402,23 @@ export default scheme;
 function shrimpsSvg(state) {
   const W = 620;
   const g = svg();
-  const left = 120, right = W - 160, bx = W - 142;
+  const left = 120,
+    right = W - 160,
+    bx = W - 142;
 
-  g.text(W / 2, 20, 'SHRIMPS public key = hash of both instances\' public keys');
+  g.text(W / 2, 20, "SHRIMPS public key = hash of both instances' public keys");
 
   // Compact instance.
   g.text(40, 50, CP, 'start');
   const cLeaf = drawHypertree(g, {
-    hp: state.hp, d: state.d, left, right, bx, top: 96, otsLabel: 'WOTS+C', rootLabel: 'compact PK.root',
+    hp: state.hp,
+    d: state.d,
+    left,
+    right,
+    bx,
+    top: 96,
+    otsLabel: 'WOTS+C',
+    rootLabel: 'compact PK.root',
   });
   const poTop = cLeaf.y + 96;
   const pkX = (left + right) / 2;
@@ -342,13 +426,27 @@ function shrimpsSvg(state) {
   g.line(cLeaf.x, cLeaf.y + 56, pkX, cLeaf.y + 56, 'ots-edge');
   g.line(pkX, cLeaf.y + 56, pkX, poTop - 7, 'ots-edge');
   g.text(cLeaf.x + 10, cLeaf.y + 30, 'WOTS+C key signs the PORS+FP public key', 'start', 'label ots-label');
-  const pors = drawPors(g, { k: state.k, t: state.k * 2 ** state.a, left: 70, right: W - 150, top: poTop, bx: W - 130 });
+  const pors = drawPors(g, {
+    k: state.k,
+    t: state.k * 2 ** state.a,
+    left: 70,
+    right: W - 150,
+    top: poTop,
+    bx: W - 130,
+  });
 
   // Fallback instance.
   const fTop = pors.bottom + 40;
   g.text(40, fTop, FP, 'start');
   const fLeaf = drawHypertree(g, {
-    hp: state.fHp, d: state.fD, left, right, bx, top: fTop + 46, otsLabel: 'WOTS', rootLabel: 'fallback PK.root',
+    hp: state.fHp,
+    d: state.fD,
+    left,
+    right,
+    bx,
+    top: fTop + 46,
+    otsLabel: 'WOTS',
+    rootLabel: 'fallback PK.root',
   });
   const forestTop = fLeaf.y + 96;
   g.line(fLeaf.x, fLeaf.y + 7, fLeaf.x, fLeaf.y + 56, 'ots-edge');
@@ -356,7 +454,14 @@ function shrimpsSvg(state) {
   g.line(pkX, fLeaf.y + 56, pkX, forestTop - 7, 'ots-edge');
   g.text(fLeaf.x + 10, fLeaf.y + 30, 'WOTS key signs the FORS public key', 'start', 'label ots-label');
   const forest = drawForest(g, {
-    k: state.fK, a: state.fA, plusC: false, left: 70, right: W - 150, top: forestTop, bx: W - 130, pkLabel: '',
+    k: state.fK,
+    a: state.fA,
+    plusC: false,
+    left: 70,
+    right: W - 150,
+    top: forestTop,
+    bx: W - 130,
+    pkLabel: '',
   });
   g.text(pkX + 16, forestTop + 4, 'FORS public key', 'start');
 

@@ -16,7 +16,21 @@ import sphincs from '../js/schemes/sphincs.js';
 import shrincs from '../js/schemes/shrincs.js';
 import shrimps from '../js/schemes/shrimps.js';
 
-const schemes = { lamport, wots, xmss, 'xmss-mt': xmssMt, fxmss, fors, 'pors-fp': porsFp, 'hg-wots': hgWots, haggrid, hgt, sphincs, shrincs, shrimps };
+const schemes = {
+  lamport,
+  wots,
+  xmss,
+  'xmss-mt': xmssMt,
+  fxmss,
+  fors,
+  'pors-fp': porsFp,
+  'hg-wots': hgWots,
+  haggrid,
+  hgt,
+  sphincs,
+  shrincs,
+  shrimps,
+};
 
 // Every row the results panel can show must produce a printable value. A row
 // that throws, or renders NaN or undefined, breaks the whole panel, so this
@@ -109,20 +123,22 @@ test('every dynamic default declares the parameters it reads', () => {
 
       // Record the keys the default reads while it resolves.
       const read = new Set();
-      p.default(new Proxy({ ...base }, {
-        get(target, key) {
-          if (typeof key === 'string') read.add(key);
-          return target[key];
-        },
-      }));
+      p.default(
+        new Proxy(
+          { ...base },
+          {
+            get(target, key) {
+              if (typeof key === 'string') read.add(key);
+              return target[key];
+            },
+          },
+        ),
+      );
 
       const declared = new Set(p.resetOn ?? []);
       for (const key of read) {
         if (key === p.key) continue; // a default may read its own current value
-        assert.ok(
-          declared.has(key),
-          `${id}: the default for ${p.key} reads ${key} but does not reset on it`,
-        );
+        assert.ok(declared.has(key), `${id}: the default for ${p.key} reads ${key} but does not reset on it`);
       }
       assert.ok(read.size > 0, `${id}: the default for ${p.key} reads nothing`);
     }
@@ -135,8 +151,11 @@ test('a scheme starts on its defaults and returns to them after a reset', () => 
     // The reset control appears only when something is off its default, so a
     // freshly built state must compare equal to the defaults on every key.
     for (const p of config.parameters) {
-      assert.equal(start[p.key], initialState(config.parameters)[p.key],
-        `${id}: ${p.key} is not stable across two builds of the defaults`);
+      assert.equal(
+        start[p.key],
+        initialState(config.parameters)[p.key],
+        `${id}: ${p.key} is not stable across two builds of the defaults`,
+      );
     }
     // Every default has to be inside its own bounds, or a reset would land on
     // a value the clamp immediately moves and the control would never clear.
@@ -144,8 +163,10 @@ test('a scheme starts on its defaults and returns to them after a reset', () => 
       if (p.type !== 'range') continue;
       const lo = resolve(p.min, start);
       const hi = resolve(p.max, start);
-      assert.ok(start[p.key] >= lo && start[p.key] <= hi,
-        `${id}: the default for ${p.key} is ${start[p.key]}, outside ${lo}..${hi}`);
+      assert.ok(
+        start[p.key] >= lo && start[p.key] <= hi,
+        `${id}: the default for ${p.key} is ${start[p.key]}, outside ${lo}..${hi}`,
+      );
     }
   }
 });

@@ -17,7 +17,9 @@ const N = 128; // the reference model is fixed at n = 128.
 const lg = (w) => Math.log2(w);
 
 // The w the reference tabulates a target sum for, within the b slider's range.
-const WS = Object.keys(fixtures.swn).map(Number).filter((w) => lg(w) <= 8);
+const WS = Object.keys(fixtures.swn)
+  .map(Number)
+  .filter((w) => lg(w) <= 8);
 
 // Counted so a grid that silently stops covering anything fails the test.
 let comparisons = 0;
@@ -36,11 +38,7 @@ test('XMSS^MT matches the reference across the parameter grid', () => {
         const o = derive(xmssMt, { n: N, b: lg(w), hp, d, z: 0, S, r: 32 });
         const where = `w=${w} h=${h} d=${d}`;
         same(bytes(o.sizes.sig), formulas.xmssMtSize(h, d, w, 'WC'), `${where} signature`);
-        same(
-          o.keygenCompressions - MIDSTATE,
-          formulas.xmssMtKeygenC(h, d, w, 'WC'),
-          `${where} key generation`,
-        );
+        same(o.keygenCompressions - MIDSTATE, formulas.xmssMtKeygenC(h, d, w, 'WC'), `${where} key generation`);
         same(
           o.verifyCompressions - verifyOffset(N),
           formulas.xmssMtVerifyC(h, d, w, S, 'WC', true),
@@ -62,11 +60,7 @@ test('FXMSS matches the reference UXMSS model across depths', () => {
       // The reference sizes a signature by the leaf it uses; the deepest leaf
       // is the one this site reports.
       same(bytes(o.sizes.sig), formulas.uxmssSize(depth, depth, w, 'WC'), `${where} signature`);
-      same(
-        o.keygenCompressions - MIDSTATE,
-        formulas.uxmssKeygenC(depth, w, 'WC'),
-        `${where} key generation`,
-      );
+      same(o.keygenCompressions - MIDSTATE, formulas.uxmssKeygenC(depth, w, 'WC'), `${where} key generation`);
       same(
         o.verifyCompressions - verifyOffset(N),
         formulas.uxmssVerifyC(depth, depth, w, S, 'WC', true),

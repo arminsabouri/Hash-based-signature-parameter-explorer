@@ -37,8 +37,7 @@ export const THEIR_PRFMSG = 2;
 // H_msg and PRF_msg as js/primitives/message-hash.js costs them, restated here
 // rather than imported so that a change to either model fails a test.
 export const hmsg = (n, digestBits = 256, counterBits = 0) =>
-  compressions(3 * (n / 8) + 32)
-  + Math.ceil(digestBits / 256) * compressions(2 * (n / 8) + 32 + counterBits / 8 + 4);
+  compressions(3 * (n / 8) + 32) + Math.ceil(digestBits / 256) * compressions(2 * (n / 8) + 32 + counterBits / 8 + 4);
 
 export const prfMsg = (n) => compressions(64 + n / 8 + 32) + compressions(64 + 32);
 
@@ -50,5 +49,4 @@ export const digestBits = ({ k, a, hp, d }) =>
 export const keygenOffset = () => MIDSTATE;
 
 // Verification differs by the midstate and by how H_msg is costed.
-export const verifyOffset = (n, bits = 256, counterBits = 0) =>
-  MIDSTATE + hmsg(n, bits, counterBits) - THEIR_HMSG;
+export const verifyOffset = (n, bits = 256, counterBits = 0) => MIDSTATE + hmsg(n, bits, counterBits) - THEIR_HMSG;

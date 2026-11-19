@@ -13,7 +13,21 @@ import sphincs, { sphincsDiagram } from './schemes/sphincs.js';
 import shrincs, { shrincsDiagram } from './schemes/shrincs.js';
 import shrimps, { shrimpsDiagram } from './schemes/shrimps.js';
 
-const schemes = { lamport, wots, xmss, 'xmss-mt': xmssMt, fxmss, fors, 'pors-fp': porsFp, 'hg-wots': hgWots, haggrid, hgt, sphincs, shrincs, shrimps };
+const schemes = {
+  lamport,
+  wots,
+  xmss,
+  'xmss-mt': xmssMt,
+  fxmss,
+  fors,
+  'pors-fp': porsFp,
+  'hg-wots': hgWots,
+  haggrid,
+  hgt,
+  sphincs,
+  shrincs,
+  shrimps,
+};
 
 // Fill panel placeholders from their <template> before Alpine walks the DOM.
 // This module loads before the deferred Alpine script.
@@ -25,10 +39,12 @@ document.addEventListener('alpine:init', () => {
   // Typesets text containing \( \) math with KaTeX whenever the value changes.
   Alpine.directive('katex', (el, { expression }, { evaluateLater, effect }) => {
     const get = evaluateLater(expression);
-    effect(() => get((value) => {
-      el.textContent = value ?? '';
-      renderMathInElement(el);
-    }));
+    effect(() =>
+      get((value) => {
+        el.textContent = value ?? '';
+        renderMathInElement(el);
+      }),
+    );
   });
 
   Alpine.data('scheme', (id) => scheme(schemes[id]));

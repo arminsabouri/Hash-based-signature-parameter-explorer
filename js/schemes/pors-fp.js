@@ -4,7 +4,14 @@ import * as porsFp from '../primitives/pors-fp.js';
 import * as wotsC from '../primitives/wots-c.js';
 import { approx, bytes, num } from '../scheme.js';
 import {
-  blockSpace, hashCalls, hashCallsNote, messageHashNote, probability, sigPart, signatureBudget, withMidstate,
+  blockSpace,
+  hashCalls,
+  hashCallsNote,
+  messageHashNote,
+  probability,
+  sigPart,
+  signatureBudget,
+  withMidstate,
 } from '../common-results.js';
 import { drawPors, svg } from '../draw.js';
 
@@ -35,20 +42,30 @@ export default {
   groups: { [PORS]: 'var(--c-0a9396)' },
 
   parameters: [
-    { ...fors.parameters(PORS)[0], tooltip: 'Hash output length in bits. Every secret leaf and tree node is \\(n\\) bits.' },
+    {
+      ...fors.parameters(PORS)[0],
+      tooltip: 'Hash output length in bits. Every secret leaf and tree node is \\(n\\) bits.',
+    },
     kParam,
     aParam,
     {
       ...mmaxParam,
       default: defaultMmax,
       resetOn: ['k', 'a'],
-      tooltip: 'Signing grinds the digest until the authentication set has at most \\(m_{\\max}\\) nodes. Smaller \\(m_{\\max}\\) means a smaller signature but more grinding.',
+      tooltip:
+        'Signing grinds the digest until the authentication set has at most \\(m_{\\max}\\) nodes. Smaller \\(m_{\\max}\\) means a smaller signature but more grinding.',
     },
     {
-      key: 'logq', type: 'range', min: 0, max: 20, step: 1, default: 0,
+      key: 'logq',
+      type: 'range',
+      min: 0,
+      max: 20,
+      step: 1,
+      default: 0,
       display: (x) => (2 ** x).toLocaleString(),
       label: '\\(q\\) (signatures on this key pair)',
-      tooltip: 'Each signature reveals \\(k\\) more secret leaves. The forgery probability below is for a key pair that has signed \\(q\\) messages.',
+      tooltip:
+        'Each signature reveals \\(k\\) more secret leaves. The forgery probability below is for a key pair that has signed \\(q\\) messages.',
     },
   ],
 
@@ -66,7 +83,8 @@ export default {
 
     return {
       ...m,
-      k: state.k, q,
+      k: state.k,
+      q,
       sizes,
       forgeryLog2: porsFp.forgeryLog2(state, q),
       ...withMidstate({
@@ -80,9 +98,7 @@ export default {
   results: [
     {
       heading: 'Tree',
-      rows: [
-        { label: 'Leaves (\\(t = k \\cdot 2^a\\))', value: (d) => approx(d.t) },
-      ],
+      rows: [{ label: 'Leaves (\\(t = k \\cdot 2^a\\))', value: (d) => approx(d.t) }],
     },
     {
       rows: [
@@ -92,7 +108,8 @@ export default {
     },
     {
       heading: 'Signature',
-      tooltip: 'The randomness \\(R\\), the \\(k\\) revealed secret leaves, and at most \\(m_{\\max}\\) nodes of their Octopus authentication set. The size is charged at \\(k + m_{\\max}\\) values.',
+      tooltip:
+        'The randomness \\(R\\), the \\(k\\) revealed secret leaves, and at most \\(m_{\\max}\\) nodes of their Octopus authentication set. The size is charged at \\(k + m_{\\max}\\) values.',
       bar: true,
       rows: [
         sigPart('Randomness \\(R\\)', 'R'),
@@ -102,7 +119,8 @@ export default {
     },
     {
       heading: 'Search',
-      tooltip: 'Each trial computes \\(\\mathbf{PRF}_{\\mathbf{msg}}\\) and \\(\\mathbf{H}_{\\mathbf{msg}}\\) for a fresh digest and succeeds when the authentication set has at most \\(m_{\\max}\\) nodes. WC search is the number of trials that suffices except with probability \\(2^{-30}\\).',
+      tooltip:
+        'Each trial computes \\(\\mathbf{PRF}_{\\mathbf{msg}}\\) and \\(\\mathbf{H}_{\\mathbf{msg}}\\) for a fresh digest and succeeds when the authentication set has at most \\(m_{\\max}\\) nodes. WC search is the number of trials that suffices except with probability \\(2^{-30}\\).',
       rows: [
         { label: 'Success probability per trial', value: (d) => probability(d.p) },
         { label: 'WC search', value: (d) => approx(d.wcSearch) },
@@ -124,7 +142,8 @@ export default {
       },
       {
         label: 'Forgery probability after \\(q\\) signatures',
-        tooltip: 'Probability that a fresh digest selects only leaves revealed by \\(q\\) signatures: \\(\\binom{\\min(qk,\\, t)}{k} / \\binom{t}{k}\\).',
+        tooltip:
+          'Probability that a fresh digest selects only leaves revealed by \\(q\\) signatures: \\(\\binom{\\min(qk,\\, t)}{k} / \\binom{t}{k}\\).',
         value: (d) => pow2(d.forgeryLog2),
       },
     ),

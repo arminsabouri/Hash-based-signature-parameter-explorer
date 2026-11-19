@@ -3,7 +3,16 @@ import * as messageHash from '../primitives/message-hash.js';
 import * as wotsC from '../primitives/wots-c.js';
 import { bytes } from '../scheme.js';
 import {
-  OTS, TREE, blockSpace, otsSearch, sigPart, treeBudget, treeCosts, treeGroups, treeKeys, withMidstate,
+  OTS,
+  TREE,
+  blockSpace,
+  otsSearch,
+  sigPart,
+  treeBudget,
+  treeCosts,
+  treeGroups,
+  treeKeys,
+  withMidstate,
 } from '../common-results.js';
 import { balancedTreeSvg } from '../draw.js';
 
@@ -48,8 +57,14 @@ export function deriveSingleTree(state, tree) {
     },
   };
   return {
-    p: ots.p, wcSearch: ots.wcSearch, leaves: tree.leaves, l: ots.l, w: ots.w,
-    sizes, calls: ops, ...withMidstate(ops),
+    p: ots.p,
+    wcSearch: ots.wcSearch,
+    leaves: tree.leaves,
+    l: ots.l,
+    w: ots.w,
+    sizes,
+    calls: ops,
+    ...withMidstate(ops),
   };
 }
 
@@ -67,9 +82,11 @@ export const singleTreeSignature = (tooltip) => ({
   ],
 });
 
-export const singleTreeHashTooltip = 'Key generation builds every WOTS+C leaf and hashes the tree up to the root. Without a cache, signing rebuilds the tree to get the authentication path. With the tree cached, signing is the WOTS+C signature alone.';
+export const singleTreeHashTooltip =
+  'Key generation builds every WOTS+C leaf and hashes the tree up to the root. Without a cache, signing rebuilds the tree to get the authentication path. With the tree cached, signing is the WOTS+C signature alone.';
 
-export const stateCounterTooltip = 'The signer stores the index of the next unused leaf and increments it before releasing each signature. SHRINCS requires that it never decrements and is never restored from a backup.';
+export const stateCounterTooltip =
+  'The signer stores the index of the next unused leaf and increments it before releasing each signature. SHRINCS requires that it never decrements and is never restored from a backup.';
 
 export default {
   id: 'xmss',
@@ -79,7 +96,8 @@ export default {
   parameters: [
     ...merkleTree.parameters(TREE).map((p) => ({
       ...p,
-      tooltip: 'The tree has \\(2^h\\) WOTS+C leaves, one per signature. Each extra level doubles the signature budget and the key generation work, and adds one \\(n\\)-bit node to the authentication path.',
+      tooltip:
+        'The tree has \\(2^h\\) WOTS+C leaves, one per signature. Each extra level doubles the signature budget and the key generation work, and adds one \\(n\\)-bit node to the authentication path.',
     })),
     ...wotsC.parameters(OTS),
   ],
@@ -91,8 +109,12 @@ export default {
 
   results: [
     treeKeys('All \\(2^{h+1} - 1\\) tree nodes, kept by a signer that avoids rebuilding the tree on each signature.'),
-    singleTreeSignature('The tuple \\((i, R, \\sigma_{\\mathrm{OTS}}, \\mathrm{AuthPath}_i)\\): the leaf index, the message randomness, the WOTS+C signature with its counter, and the \\(h\\) sibling nodes from leaf to root.'),
-    otsSearch('The WOTS+C counter search on the message digest. WC search is the number of trials that suffices except with probability \\(2^{-30}\\).'),
+    singleTreeSignature(
+      'The tuple \\((i, R, \\sigma_{\\mathrm{OTS}}, \\mathrm{AuthPath}_i)\\): the leaf index, the message randomness, the WOTS+C signature with its counter, and the \\(h\\) sibling nodes from leaf to root.',
+    ),
+    otsSearch(
+      'The WOTS+C counter search on the message digest. WC search is the number of trials that suffices except with probability \\(2^{-30}\\).',
+    ),
     ...treeCosts(singleTreeHashTooltip, 'tree'),
     treeBudget(
       'One per leaf, \\(2^h\\). Reusing a leaf for a second message breaks the security of its WOTS+C key.',

@@ -10,22 +10,39 @@ import { interleaveCostTable } from './octopus-pmf.js';
 export function parameters(group) {
   return [
     {
-      key: 'k', type: 'range', min: 1, max: 64, step: 1, default: 8, group,
+      key: 'k',
+      type: 'range',
+      min: 1,
+      max: 64,
+      step: 1,
+      default: 8,
+      group,
       label: '\\(k\\) (leaf indices per signature)',
       tooltip: 'The digest selects \\(k\\) distinct leaves of the one tree, and the signature reveals each of them.',
     },
     {
-      key: 'a', type: 'range', min: 1, max: 24, step: 1, default: 17, group,
+      key: 'a',
+      type: 'range',
+      min: 1,
+      max: 24,
+      step: 1,
+      default: 17,
+      group,
       label: '\\(a\\) (\\(t = k \\cdot 2^a\\) leaves)',
-      tooltip: 'The tree has \\(t = k \\cdot 2^a\\) secret leaves, filled from the left. Signing builds the whole tree.',
+      tooltip:
+        'The tree has \\(t = k \\cdot 2^a\\) secret leaves, filled from the left. Signing builds the whole tree.',
     },
     {
-      key: 'mmax', type: 'range', step: 1, group,
+      key: 'mmax',
+      type: 'range',
+      step: 1,
+      group,
       min: (s) => mmaxRange(s)[0],
       max: (s) => mmaxRange(s)[1],
       default: (s) => referenceMmax(s),
       label: '\\(m_{\\max}\\) (max size of the authentication set)',
-      tooltip: 'The signer grinds the digest until the Octopus authentication set of the \\(k\\) selected leaves has at most \\(m_{\\max}\\) nodes. A smaller \\(m_{\\max}\\) gives a smaller signature and more grinding trials. The default is the value SPHINCS-Parameters chooses (costs.sage, compute_mmax).',
+      tooltip:
+        'The signer grinds the digest until the Octopus authentication set of the \\(k\\) selected leaves has at most \\(m_{\\max}\\) nodes. A smaller \\(m_{\\max}\\) gives a smaller signature and more grinding trials. The default is the value SPHINCS-Parameters chooses (costs.sage, compute_mmax).',
     },
   ];
 }
@@ -97,7 +114,10 @@ export function model({ n, k, a, mmax }, trialCall = 0) {
   };
 
   return {
-    t, p, wcSearch, expected,
+    t,
+    p,
+    wcSearch,
+    expected,
     sizes: { sig: (k + mmax) * n, root: n },
     keygen,
     // Without a cache: rebuild the tree, then PRF for the k revealed leaves.
@@ -124,8 +144,13 @@ function lnGamma(x) {
   }
   const inv = 1 / x;
   const inv2 = inv * inv;
-  return shift + (x - 0.5) * Math.log(x) - x + 0.5 * Math.log(2 * Math.PI)
-    + inv * (1 / 12 - inv2 * (1 / 360 - inv2 * (1 / 1260 - inv2 / 1680)));
+  return (
+    shift +
+    (x - 0.5) * Math.log(x) -
+    x +
+    0.5 * Math.log(2 * Math.PI) +
+    inv * (1 / 12 - inv2 * (1 / 360 - inv2 * (1 / 1260 - inv2 / 1680)))
+  );
 }
 
 const lnChoose = (n, r) => lnGamma(n + 1) - lnGamma(r + 1) - lnGamma(n - r + 1);

@@ -15,20 +15,24 @@ export function withMidstate(m) {
   return out;
 }
 
-export const compressionsTooltip = 'An \\(L\\)-byte input costs \\(\\lceil (L+9)/64 \\rceil\\) compressions. Calls follow FIPS 205: a cached \\(\\mathrm{PK.seed}\\) block, then a 22-byte \\(\\mathrm{ADRS}^c\\) and the input. The cached block adds one compression per operation.';
+export const compressionsTooltip =
+  'An \\(L\\)-byte input costs \\(\\lceil (L+9)/64 \\rceil\\) compressions. Calls follow FIPS 205: a cached \\(\\mathrm{PK.seed}\\) block, then a 22-byte \\(\\mathrm{ADRS}^c\\) and the input. The cached block adds one compression per operation.';
 
 // For schemes that also hash the message with PRF_msg and H_msg. `digest`
 // describes a non-default digest length.
-export const messageCompressionsTooltip = (digest = '') => `An \\(L\\)-byte input costs \\(\\lceil (L+9)/64 \\rceil\\) compressions. Hash calls follow FIPS 205 with a cached \\(\\mathrm{PK.seed}\\) block, adding one compression per call. \\(\\mathbf{PRF}_{\\mathbf{msg}}\\) and \\(\\mathbf{H}_{\\mathbf{msg}}\\) follow FIPS 205 for a 32-byte message${digest}.`;
+export const messageCompressionsTooltip = (digest = '') =>
+  `An \\(L\\)-byte input costs \\(\\lceil (L+9)/64 \\rceil\\) compressions. Hash calls follow FIPS 205 with a cached \\(\\mathrm{PK.seed}\\) block, adding one compression per call. \\(\\mathbf{PRF}_{\\mathbf{msg}}\\) and \\(\\mathbf{H}_{\\mathbf{msg}}\\) follow FIPS 205 for a 32-byte message${digest}.`;
 
-export const messageHashNote = 'Signing also computes \\(\\mathbf{PRF}_{\\mathbf{msg}}\\) and \\(\\mathbf{H}_{\\mathbf{msg}}\\); verification computes \\(\\mathbf{H}_{\\mathbf{msg}}\\).';
+export const messageHashNote =
+  'Signing also computes \\(\\mathbf{PRF}_{\\mathbf{msg}}\\) and \\(\\mathbf{H}_{\\mathbf{msg}}\\); verification computes \\(\\mathbf{H}_{\\mathbf{msg}}\\).';
 
 export const blockSpace = {
   heading: 'Block space',
   rows: [
     {
       label: 'Signature + public key per 4,000,000 WU block',
-      tooltip: 'The BIP 141 block weight limit divided by signature plus public key bytes, counted as witness data at 1 WU per byte. Transaction overhead is not included.',
+      tooltip:
+        'The BIP 141 block weight limit divided by signature plus public key bytes, counted as witness data at 1 WU per byte. Transaction overhead is not included.',
       value: (d) => num(Math.floor(4000000 / ((d.sizes.sig + d.sizes.pk) / 8))),
     },
   ],
@@ -37,7 +41,10 @@ export const blockSpace = {
 // A row of a signature group that is also a segment of the signature bar.
 // `key` names the entry of `sizes` that holds its bit length.
 export const sigPart = (label, key, group) => ({
-  label, group, bits: (d) => d.sizes[key], value: (d) => bytes(d.sizes[key]),
+  label,
+  group,
+  bits: (d) => d.sizes[key],
+  value: (d) => bytes(d.sizes[key]),
 });
 
 export function signatureBudget(...rows) {
@@ -49,9 +56,8 @@ export const oneTime = (tooltip) => ({ label: 'Signatures per key pair', tooltip
 
 // Counter search formatting, shared by the schemes that grind a counter.
 export const probability = (p) => (p >= 1e-4 ? p.toFixed(4) : `\\(2^{${Math.log2(p).toFixed(1)}}\\)`);
-export const exhaustProbability = (log2) => (log2 > -10
-  ? (2 ** log2).toFixed(4)
-  : `\\(2^{${Math.round(log2).toLocaleString()}}\\)`);
+export const exhaustProbability = (log2) =>
+  log2 > -10 ? (2 ** log2).toFixed(4) : `\\(2^{${Math.round(log2).toLocaleString()}}\\)`;
 
 // WOTS+C counter search rows. Derived values carry `p` and `wcSearch`.
 export const successProbability = {

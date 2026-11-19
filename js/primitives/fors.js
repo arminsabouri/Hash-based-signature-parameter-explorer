@@ -8,28 +8,58 @@ import { tweakedCompressions } from '../sha256.js';
 export function parameters(group) {
   return [
     {
-      key: 'n', type: 'range', min: 8, max: 256, step: 8, default: 128, group,
+      key: 'n',
+      type: 'range',
+      min: 8,
+      max: 256,
+      step: 8,
+      default: 128,
+      group,
       ticks: [32, 64, 128, 256],
       label: '\\(n\\) (hash output bits)',
       tooltip: 'Hash output length in bits. Every secret leaf, tree node, and root is \\(n\\) bits.',
     },
     {
-      key: 'k', type: 'range', min: 1, max: 64, step: 1, default: 14, group,
+      key: 'k',
+      type: 'range',
+      min: 1,
+      max: 64,
+      step: 1,
+      default: 14,
+      group,
       label: '\\(k\\) (number of trees)',
-      tooltip: 'The message digest is split into \\(k\\) indices of \\(a\\) bits, one per tree. Each tree adds one revealed leaf and one authentication path to the signature.',
+      tooltip:
+        'The message digest is split into \\(k\\) indices of \\(a\\) bits, one per tree. Each tree adds one revealed leaf and one authentication path to the signature.',
     },
     {
-      key: 'a', type: 'range', min: 1, max: 24, step: 1, default: 12, group,
+      key: 'a',
+      type: 'range',
+      min: 1,
+      max: 24,
+      step: 1,
+      default: 12,
+      group,
       label: '\\(a\\) (tree height)',
-      tooltip: 'Each tree has \\(2^a\\) secret leaves. Each extra level doubles the key generation work and adds one \\(n\\)-bit node to every authentication path.',
+      tooltip:
+        'Each tree has \\(2^a\\) secret leaves. Each extra level doubles the key generation work and adds one \\(n\\)-bit node to every authentication path.',
     },
     {
-      key: 'plusC', type: 'checkbox', default: false, group,
+      key: 'plusC',
+      type: 'checkbox',
+      default: false,
+      group,
       label: 'FORS+C',
-      tooltip: 'The signer grinds a counter until the last \\(a\\) digest bits are zero, so the last tree always opens its first leaf. That tree carries no authentication path, and the signer never builds it.',
+      tooltip:
+        'The signer grinds a counter until the last \\(a\\) digest bits are zero, so the last tree always opens its first leaf. That tree carries no authentication path, and the signer never builds it.',
     },
     {
-      key: 'r', type: 'range', min: 8, max: 64, step: 8, default: 32, group,
+      key: 'r',
+      type: 'range',
+      min: 8,
+      max: 64,
+      step: 8,
+      default: 32,
+      group,
       show: (s) => s.plusC,
       label: '\\(r\\) (counter bits)',
       tooltip: 'Size of the grinding counter carried in the signature.',
@@ -63,7 +93,11 @@ export function model({ n, k, a, plusC, r }, grindCall = 0) {
   };
 
   return {
-    t, built, p, wcSearch, exhaustLog2,
+    t,
+    built,
+    p,
+    wcSearch,
+    exhaustLog2,
     sizes: {
       // Revealed leaf and authentication path per built tree, plus the first
       // leaf and the counter for FORS+C.

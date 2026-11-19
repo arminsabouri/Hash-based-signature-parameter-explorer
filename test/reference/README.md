@@ -5,8 +5,8 @@
     https://github.com/BlockstreamResearch/SPHINCS-Parameters
     commit ceee8ed67e8b69ae2d8efd10065b5a550c330018
 
-the scripts behind Kudinov and Nick, *Hash-based Signature Schemes for
-Bitcoin* (https://eprint.iacr.org/2025/2203). `fixtures.json` is that
+the scripts behind Kudinov and Nick, _Hash-based Signature Schemes for
+Bitcoin_ (https://eprint.iacr.org/2025/2203). `fixtures.json` is that
 project's regression fixture set; `formulas.js` is the cost model its site
 pages share.
 

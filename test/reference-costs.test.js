@@ -11,9 +11,7 @@ import * as merkleTree from '../js/primitives/merkle-tree.js';
 import * as messageHash from '../js/primitives/message-hash.js';
 import { bytes, derive } from './helpers.js';
 import { fixtures } from './reference/load.js';
-import {
-  MIDSTATE, THEIR_HMSG, THEIR_PRFMSG, digestBits, verifyOffset,
-} from './reference/conventions.js';
+import { MIDSTATE, THEIR_HMSG, THEIR_PRFMSG, digestBits, verifyOffset } from './reference/conventions.js';
 
 // Figures from BlockstreamResearch/SPHINCS-Parameters, the scripts behind
 // Kudinov and Nick, "Hash-based Signature Schemes for Bitcoin". See
@@ -97,9 +95,12 @@ test('SPHINCS+ signing reproduces the reference once its parts are named', () =>
     // The site costs the same build, then adds the message hash as it models
     // it, the FORS leaf secrets the signature reveals, and the OTS chain walk
     // at each layer.
-    const extra = (msg.sign.compressions - THEIR_HMSG - THEIR_PRFMSG)
-      + (f.sign.compressions - f.keygen.compressions)
-      + d * ots.sign.compressions;
+    const extra =
+      msg.sign.compressions -
+      THEIR_HMSG -
+      THEIR_PRFMSG +
+      (f.sign.compressions - f.keygen.compressions) +
+      d * ots.sign.compressions;
     assert.equal(
       derive(sphincs, { n: N, b: lg(w), hp, d, a, k }).signCompressions,
       want.sg + extra + MIDSTATE,
@@ -109,9 +110,10 @@ test('SPHINCS+ signing reproduces the reference once its parts are named', () =>
 });
 
 // stateful key: WC or TW, then w for uxmss, or h, d, w for xmssmt.
-const statefulRows = (block, parse) => Object.entries(block)
-  .map(([key, want]) => ({ key, want, ...parse(key) }))
-  .filter((r) => r.ots === 'WC' && inRange(r.w)); // both tabs are WOTS+C only
+const statefulRows = (block, parse) =>
+  Object.entries(block)
+    .map(([key, want]) => ({ key, want, ...parse(key) }))
+    .filter((r) => r.ots === 'WC' && inRange(r.w)); // both tabs are WOTS+C only
 
 test('FXMSS matches the reference UXMSS rows', () => {
   const rows = statefulRows(fixtures.stateful.uxmss, (key) => {
@@ -122,15 +124,17 @@ test('FXMSS matches the reference UXMSS rows', () => {
 
   for (const { key, want, w } of rows) {
     const d0 = derive(fxmss, {
-      n: N, b: lg(w), shape: 'UXMSS', depth: want.hsf, z: 0, S: fixtures.swn[w], r: 32,
+      n: N,
+      b: lg(w),
+      shape: 'UXMSS',
+      depth: want.hsf,
+      z: 0,
+      S: fixtures.swn[w],
+      r: 32,
     });
     assert.equal(bytes(d0.sizes.sig), want.sz_max, `${key} deepest signature`);
     assert.equal(d0.keygenCompressions - MIDSTATE, want.kg, `${key} key generation`);
-    assert.equal(
-      d0.verifyCompressions - verifyOffset(N),
-      want.sv_max_worst,
-      `${key} worst-case verification`,
-    );
+    assert.equal(d0.verifyCompressions - verifyOffset(N), want.sv_max_worst, `${key} worst-case verification`);
   }
 });
 
@@ -143,14 +147,16 @@ test('XMSS^MT matches the reference rows', () => {
 
   for (const { key, want, h, d, w } of rows) {
     const d0 = derive(xmssMt, {
-      n: N, b: lg(w), hp: h / d, d, z: 0, S: fixtures.swn[w], r: 32,
+      n: N,
+      b: lg(w),
+      hp: h / d,
+      d,
+      z: 0,
+      S: fixtures.swn[w],
+      r: 32,
     });
     assert.equal(bytes(d0.sizes.sig), want.size, `${key} signature`);
     assert.equal(d0.keygenCompressions - MIDSTATE, want.kg, `${key} key generation`);
-    assert.equal(
-      d0.verifyCompressions - verifyOffset(N),
-      want.sv_worst,
-      `${key} worst-case verification`,
-    );
+    assert.equal(d0.verifyCompressions - verifyOffset(N), want.sv_worst, `${key} worst-case verification`);
   }
 });

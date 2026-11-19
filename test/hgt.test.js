@@ -39,7 +39,10 @@ for (const [name, want] of Object.entries(hagGrid)) {
 }
 
 test('a leaf costs what its own tab says', () => {
-  for (const [leaf, scheme] of [['HG-WOTS', hgWots], ['HagGrid', haggrid]]) {
+  for (const [leaf, scheme] of [
+    ['HG-WOTS', hgWots],
+    ['HagGrid', haggrid],
+  ]) {
     const tree = derive(hgt, { leaf });
     const key = derive(scheme);
     assert.equal(tree.nodes, key.nodes);

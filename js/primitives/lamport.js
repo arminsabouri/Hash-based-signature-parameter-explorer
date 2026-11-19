@@ -5,21 +5,39 @@ import { tweakedCompressions } from '../sha256.js';
 export function parameters(group) {
   return [
     {
-      key: 'n', type: 'range', min: 1, max: 512, step: 1, default: 128, group,
+      key: 'n',
+      type: 'range',
+      min: 1,
+      max: 512,
+      step: 1,
+      default: 128,
+      group,
       ticks: [32, 64, 128, 256, 512],
       label: '\\(n\\) (message bits)',
-      tooltip: 'Length of the signed message in bits. Each bit has two secret values, so key and signature sizes grow linearly with \\(n\\).',
+      tooltip:
+        'Length of the signed message in bits. Each bit has two secret values, so key and signature sizes grow linearly with \\(n\\).',
     },
     {
-      key: 'N', type: 'range', min: 8, max: 256, step: 8, default: 256, group,
+      key: 'N',
+      type: 'range',
+      min: 8,
+      max: 256,
+      step: 8,
+      default: 256,
+      group,
       ticks: [32, 64, 128, 256],
       label: '\\(N\\) (hash output bits)',
-      tooltip: 'Output length of the hash function in bits. Every secret value, public key element, and signature element is \\(N\\) bits.',
+      tooltip:
+        'Output length of the hash function in bits. Every secret value, public key element, and signature element is \\(N\\) bits.',
     },
     {
-      key: 'seedBased', type: 'checkbox', default: true, group,
+      key: 'seedBased',
+      type: 'checkbox',
+      default: true,
+      group,
       label: 'Seed-based generation of secret keys',
-      tooltip: 'Secret values are derived from one seed with a \\(\\mathbf{PRF}\\) instead of being stored. The secret key shrinks to the seed, and signing recomputes the revealed values.',
+      tooltip:
+        'Secret values are derived from one seed with a \\(\\mathbf{PRF}\\) instead of being stored. The secret key shrinks to the seed, and signing recomputes the revealed values.',
     },
   ];
 }
