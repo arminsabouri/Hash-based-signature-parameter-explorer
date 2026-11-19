@@ -4,6 +4,7 @@ run:
 
 # Check the scheme figures against FIPS 205 and the SHRINCS BIP
 test:
+    node --check js/main.js
     node --test 'test/*.test.js'
 
 # Format the code base
