@@ -1,0 +1,15 @@
+[formatter.prettier]
+command = "prettier"
+options = ["--write", "--single-quote", "--print-width", "120"]
+includes = ["*.js", "*.css", "*.html", "*.json", "*.md"]
+# Vendored byte for byte from upstream, see test/reference/README.md
+excludes = ["test/reference/fixtures.json", "test/reference/formulas.js"]
+
+[formatter.nixfmt]
+command = "nixfmt"
+includes = ["*.nix"]
+
+[formatter.just]
+command = "just"
+options = ["--unstable", "--fmt", "--justfile"]
+includes = ["justfile"]

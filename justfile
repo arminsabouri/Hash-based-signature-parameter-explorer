@@ -5,3 +5,7 @@ run:
 # Check the scheme figures against FIPS 205 and the SHRINCS BIP
 test:
     node --test 'test/*.test.js'
+
+# Format the code base
+fmt:
+    treefmt
