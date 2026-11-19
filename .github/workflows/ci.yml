@@ -1,0 +1,18 @@
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DeterminateSystems/nix-installer-action@v23
+      - name: Test
+        run: nix develop -c just test
+      - name: Format
+        if: ${{ !cancelled() }}
+        run: nix develop -c treefmt --fail-on-change
