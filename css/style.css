@@ -16,6 +16,8 @@
   --color: var(--c-001219);
   --link-color: var(--c-005f73);
   --border-color: var(--c-0a9396);
+  --logo-filter: none;
+  --context-background: rgb(255 255 255 / 0.4);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -25,6 +27,8 @@
     --color: var(--c-e9d8a6);
     --link-color: var(--c-94d2bd);
     --border-color: var(--c-0a9396);
+    --logo-filter: invert(1);
+    --context-background: rgb(0 0 0 / 0.4);
   }
 }
 
@@ -34,6 +38,8 @@
   --color: var(--c-e9d8a6);
   --link-color: var(--c-94d2bd);
   --border-color: var(--c-0a9396);
+  --logo-filter: invert(1);
+  --context-background: rgb(0 0 0 / 0.4);
 }
 
 *,
@@ -64,8 +70,23 @@ header {
   text-align: center;
 }
 
+.logo {
+  display: block;
+  width: 100%;
+  max-width: 70rem;
+  height: auto;
+  margin: 3rem auto 2.5rem;
+  filter: var(--logo-filter);
+}
+
 h1 {
   margin: 1.5rem 0 1rem;
+}
+
+.tagline {
+  font-family: ui-monospace, monospace;
+  font-size: clamp(1.1rem, 4vw, 1.5rem);
+  margin: 1.5rem 0 2.5rem;
 }
 
 /* ?presentation swaps the title and the intro. The attribute is set in the head
@@ -81,10 +102,21 @@ h1 {
 }
 
 .context {
-  max-width: 42rem;
-  margin: 0 auto;
-  padding-left: 1.25rem;
-  border-left: 2px solid var(--border-color);
+  position: relative;
+  padding: 0.75rem 2rem 0.75rem 3rem;
+  border-radius: 12px;
+  background: var(--context-background);
+}
+
+.context::before {
+  content: '';
+  position: absolute;
+  top: 1.5rem;
+  bottom: 1.5rem;
+  left: 1.5rem;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--border-color);
 }
 
 .section-label {
