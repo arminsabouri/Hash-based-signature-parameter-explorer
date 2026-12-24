@@ -4,6 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Hash Based Digital Signature Parameter Explorer</title>
+    <link rel="icon" href="img/favicon/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="16x16" href="img/favicon/favicon-16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="img/favicon/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="img/favicon/favicon-48.png" />
+    <link rel="apple-touch-icon" href="img/favicon/apple-touch-icon.png" />
     <script>
       // ?presentation swaps the title and the intro. Set here rather than in the
       // Alpine component because that script is deferred, which would show the
@@ -71,7 +76,10 @@
       @keydown.window="typeKey($event)"
     >
       <header>
-        <h1 class="default-only">Hash Based Digital Signature Parameter Explorer</h1>
+        <h1 class="default-only">
+          <img class="logo" src="img/logo_wide.png" alt="Armin's Signature Explorer" width="5721" height="457" />
+        </h1>
+        <p class="tagline default-only">Explore the parameters of hash based digital signatures</p>
         <h1 class="presentation-only">Bitcoin Has a Post-Quantum Problem</h1>
       </header>
 
